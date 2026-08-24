@@ -1,69 +1,75 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آکادمی هوش برتر</title>
 
-    <title>آکادمی هوش برتر</title>
+<script src="https://cdn.tailwindcss.com"></script>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#f0f9ff',
-                            500: '#0284c7',
-                            600: '#0284c7',
-                            700: '#0369a1'
-                        },
-                        ai: {
-                            500: '#8b5cf6',
-                            600: '#7c3aed'
-                        },
-                        school: {
-                            500: '#10b981',
-                            600: '#059669'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Vazirmatn', 'Tahoma', 'sans-serif']
-                    }
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                brand: {
+                    50: '#f0f9ff',
+                    500: '#0284c7',
+                    600: '#0284c7',
+                    700: '#0369a1'
+                },
+                ai: {
+                    500: '#8b5cf6',
+                    600: '#7c3aed'
+                },
+                school: {
+                    500: '#10b981',
+                    600: '#059669'
                 }
+            },
+            fontFamily: {
+                sans: ['Vazirmatn', 'Tahoma', 'sans-serif']
             }
         }
-    </script>
+    }
+}
+</script>
 
-    <link
-        href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
-        rel="stylesheet"
-    >
+<link
+href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+rel="stylesheet"
+>
 
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-    <style>
-        body {
-            font-family: 'Vazirmatn', Tahoma, sans-serif;
-        }
+<style>
+body {
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+}
 
-        .glass {
-            background: rgba(255,255,255,.9);
-            backdrop-filter: blur(10px);
-        }
+.glass {
+    background: rgba(255,255,255,.90);
+    backdrop-filter: blur(10px);
+}
 
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
+.no-scrollbar::-webkit-scrollbar {
+    display:none;
+}
 
-        .no-scrollbar {
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-    </style>
+.no-scrollbar {
+    scrollbar-width:none;
+}
+
+button {
+    transition:.2s;
+}
+
+button:hover {
+    transform:translateY(-1px);
+}
+</style>
 </head>
 
 <body class="bg-slate-50 text-slate-800 min-h-screen">
@@ -72,7 +78,7 @@
 
 <script type="text/babel">
 
-const { useState, useEffect } = React;
+const {useState,useEffect} = React;
 
 /* =========================================================
    تنظیمات
@@ -81,12 +87,8 @@ const { useState, useEffect } = React;
 const CARD_NUMBER = "6219861852084200";
 const CARD_DISPLAY = "6219 8618 5208 4200";
 
-/*
-    توجه:
-    این رمز و نام کاربری داخل HTML قابل مشاهده هستند.
-    برای سایت واقعی باید احراز هویت را به بک‌اند منتقل کرد.
-*/
-const ADMIN_USER = "محمد معين سليم صاحب اینجا هست";
+/* حساب مدیر */
+const ADMIN_USER = "admin";
 const ADMIN_PASS = "M9!vR2#qL7@xP4$z";
 
 /* =========================================================
@@ -94,170 +96,135 @@ const ADMIN_PASS = "M9!vR2#qL7@xP4$z";
 ========================================================= */
 
 const INITIAL_STATE = {
-    currentUser: null,
+    currentUser:null,
 
-    users: [],
+    users:[],
 
-    otpRequests: [],
+    otpRequests:[],
 
-    schoolPacks: [],
+    schoolPacks:[],
 
-    aiPacks: [],
+    aiPacks:[],
 
-    orders: [],
+    orders:[],
 
-    messages: [],
+    messages:[],
 
-    reviews: []
+    reviews:[]
 };
 
 /* =========================================================
    Toast
 ========================================================= */
 
-function Toast({ msg, type, onClose }) {
+function Toast({msg,type,onClose}) {
 
     useEffect(() => {
 
         const timer = setTimeout(() => {
             onClose();
-        }, 3500);
+        },3500);
 
         return () => clearTimeout(timer);
 
-    }, []);
+    },[]);
 
     return (
         <div
             className={
-                "fixed bottom-5 left-5 z-[999] " +
-                "px-5 py-3 rounded-xl shadow-2xl text-white " +
-                "font-bold flex items-center gap-3 " +
-                (type === "error"
+                `fixed bottom-5 left-5 z-[999] px-5 py-3
+                rounded-xl shadow-2xl text-white font-bold
+                flex items-center gap-3
+                ${type === "error"
                     ? "bg-rose-600"
-                    : "bg-emerald-600")
+                    : "bg-emerald-600"}`
             }
         >
-
             <span>{msg}</span>
 
             <button
                 onClick={onClose}
-                className="text-white hover:opacity-70"
+                className="hover:opacity-70"
             >
                 ✕
             </button>
-
         </div>
     );
 }
 
 /* =========================================================
-   کپی متن
-========================================================= */
-
-async function copyText(text, successMessage, showToast) {
-
-    try {
-
-        await navigator.clipboard.writeText(text);
-
-        showToast(successMessage);
-
-    } catch (error) {
-
-        const input = document.createElement("input");
-
-        input.value = text;
-
-        document.body.appendChild(input);
-
-        input.select();
-
-        document.execCommand("copy");
-
-        document.body.removeChild(input);
-
-        showToast(successMessage);
-    }
-}
-
-/* =========================================================
-   App
+   APP
 ========================================================= */
 
 function App() {
 
-    const [state, setState] = useState(() => {
+    const [state,setState] = useState(() => {
 
         try {
 
             const saved =
                 localStorage.getItem(
-                    "site_app_data_v21"
+                    "site_app_data_v30"
                 );
 
-            if (saved) {
+            if(saved) {
                 return JSON.parse(saved);
             }
 
-        } catch (e) {
-
+        } catch(e) {
             console.error(e);
-
         }
 
         return INITIAL_STATE;
     });
 
-    const [view, setView] = useState("welcome");
+    const [view,setView] =
+        useState("welcome");
 
-    const [toast, setToast] = useState(null);
+    const [toast,setToast] =
+        useState(null);
 
-    const [pendingSignup, setPendingSignup] = useState(null);
+    const [pendingSignup,setPendingSignup] =
+        useState(null);
 
-    const [selectedProduct, setSelectedProduct] = useState(null);
+    const [selectedProduct,setSelectedProduct] =
+        useState(null);
 
-    const [searchTerm, setSearchTerm] = useState("");
+    const [searchTerm,setSearchTerm] =
+        useState("");
 
-    const [schoolGradeFilter, setSchoolGradeFilter] =
+    const [schoolGradeFilter,setSchoolGradeFilter] =
         useState("همه");
 
-    const [aiCategoryFilter, setAiCategoryFilter] =
+    const [aiCategoryFilter,setAiCategoryFilter] =
         useState("همه");
 
-    /* =========================================================
+    /* =====================================================
        ذخیره اطلاعات
-    ========================================================= */
+    ===================================================== */
 
     useEffect(() => {
 
         try {
 
             localStorage.setItem(
-                "site_app_data_v21",
+                "site_app_data_v30",
                 JSON.stringify(state)
             );
 
-        } catch (e) {
+        } catch(e) {
 
-            console.error(
-                "خطا در ذخیره اطلاعات:",
-                e
-            );
+            console.error(e);
 
         }
 
-    }, [state]);
+    },[state]);
 
-    /* =========================================================
+    /* =====================================================
        Toast
-    ========================================================= */
+    ===================================================== */
 
-    const showToast = (
-        msg,
-        type = "success"
-    ) => {
+    const showToast = (msg,type="success") => {
 
         setToast({
             msg,
@@ -266,31 +233,32 @@ function App() {
 
     };
 
-    /* =========================================================
+    /* =====================================================
        آپلود فایل
-    ========================================================= */
+    ===================================================== */
 
     const handleFileUpload = (file) => {
 
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve,reject) => {
 
-            if (!file) {
+            if(!file) {
 
                 resolve({
-                    name: "",
-                    data: ""
+                    name:"",
+                    data:""
                 });
 
                 return;
             }
 
-            const reader = new FileReader();
+            const reader =
+                new FileReader();
 
             reader.onload = () => {
 
                 resolve({
-                    name: file.name,
-                    data: reader.result
+                    name:file.name,
+                    data:reader.result
                 });
 
             };
@@ -300,21 +268,92 @@ function App() {
             reader.readAsDataURL(file);
 
         });
+
     };
 
-    /* =========================================================
-       ثبت نام مرحله اول
-       ساخت کد برای مدیر
-    ========================================================= */
+    /* =====================================================
+       کپی شماره کارت
+    ===================================================== */
+
+    const copyCardNumber = async () => {
+
+        try {
+
+            await navigator.clipboard.writeText(
+                CARD_NUMBER
+            );
+
+            showToast(
+                "✅ شماره کارت کپی شد"
+            );
+
+        } catch(e) {
+
+            const input =
+                document.createElement("input");
+
+            input.value = CARD_NUMBER;
+
+            document.body.appendChild(input);
+
+            input.select();
+
+            document.execCommand("copy");
+
+            document.body.removeChild(input);
+
+            showToast(
+                "✅ شماره کارت کپی شد"
+            );
+        }
+
+    };
+
+    /* =====================================================
+       کپی کد تأیید
+    ===================================================== */
+
+    const copyOTP = async (code) => {
+
+        try {
+
+            await navigator.clipboard.writeText(code);
+
+            showToast(
+                "✅ کد تأیید کپی شد"
+            );
+
+        } catch(e) {
+
+            const input =
+                document.createElement("input");
+
+            input.value = code;
+
+            document.body.appendChild(input);
+
+            input.select();
+
+            document.execCommand("copy");
+
+            document.body.removeChild(input);
+
+            showToast(
+                "✅ کد تأیید کپی شد"
+            );
+        }
+
+    };
+
+    /* =====================================================
+       ثبت نام
+    ===================================================== */
 
     const handleSignupStep1 = (formData) => {
 
-        /* بررسی شماره */
-
-        if (
+        if(
             state.users.some(
-                user =>
-                    user.phone === formData.phone
+                u => u.phone === formData.phone
             )
         ) {
 
@@ -326,13 +365,9 @@ function App() {
             return;
         }
 
-        /* بررسی نام کاربری */
-
-        if (
+        if(
             state.users.some(
-                user =>
-                    user.username ===
-                    formData.username
+                u => u.username === formData.username
             )
         ) {
 
@@ -344,9 +379,7 @@ function App() {
             return;
         }
 
-        /* بررسی رمز */
-
-        if (
+        if(
             formData.password !==
             formData.confirmPassword
         ) {
@@ -359,219 +392,169 @@ function App() {
             return;
         }
 
-        /* ساخت کد ۶ رقمی */
-
         const code =
             Math.floor(
                 100000 +
-                Math.random() * 900000
+                Math.random()*900000
             ).toString();
-
-        /* ساخت درخواست */
 
         const request = {
 
-            id:
-                "OTP-" +
-                Date.now(),
+            id:Date.now().toString(),
 
-            name:
-                formData.name,
+            phone:formData.phone,
 
-            phone:
-                formData.phone,
+            name:formData.name,
 
-            username:
-                formData.username,
+            username:formData.username,
 
-            code:
-                code,
+            code:code,
+
+            type:"signup",
+
+            status:"pending",
 
             createdAt:
-                new Date().toLocaleString(
-                    "fa-IR"
-                ),
-
-            status:
-                "در انتظار تأیید"
+                new Date().toLocaleString("fa-IR")
 
         };
-
-        /* ثبت درخواست در پنل مدیر */
 
         setState(prev => ({
 
             ...prev,
 
-            otpRequests: [
+            otpRequests:[
                 request,
                 ...prev.otpRequests
             ]
 
         }));
 
-        /* نگهداری اطلاعات تا تأیید */
-
         setPendingSignup({
-
             ...formData,
-
-            code: code,
-
-            requestId: request.id
-
+            code
         });
-
-        /* رفتن به صفحه کد */
 
         setView("otp_verify");
 
         showToast(
-            "کد تأیید ساخته شد و در پنل مدیریت قرار گرفت."
+            "کد تأیید ساخته شد."
         );
+
     };
 
-    /* =========================================================
+    /* =====================================================
        تأیید کد
-    ========================================================= */
+    ===================================================== */
 
-    const handleVerifyOtp = (
-        inputCode
-    ) => {
+    const handleVerifyOtp = (inputCode) => {
 
-        if (!pendingSignup) {
+        if(
+            pendingSignup &&
+            inputCode === pendingSignup.code
+        ) {
+
+            const newUser = {
+
+                id:
+                    Date.now().toString(),
+
+                name:
+                    pendingSignup.name,
+
+                phone:
+                    pendingSignup.phone,
+
+                username:
+                    pendingSignup.username,
+
+                passwordHash:
+                    "hash_" +
+                    pendingSignup.password,
+
+                createdAt:
+                    new Date().toLocaleDateString(
+                        "fa-IR"
+                    ),
+
+                orderCount:0
+
+            };
+
+            setState(prev => ({
+
+                ...prev,
+
+                users:[
+                    ...prev.users,
+                    newUser
+                ],
+
+                otpRequests:
+                    prev.otpRequests.map(
+                        r =>
+                            r.phone === pendingSignup.phone &&
+                            r.code === pendingSignup.code
+                            ? {
+                                ...r,
+                                status:"used"
+                            }
+                            : r
+                    ),
+
+                currentUser:{
+                    ...newUser,
+                    role:"user"
+                }
+
+            }));
+
+            setPendingSignup(null);
+
+            setView("welcome_user");
 
             showToast(
-                "درخواست ثبت‌نام پیدا نشد.",
-                "error"
+                "✅ ثبت‌نام با موفقیت انجام شد."
             );
 
-            return;
-        }
-
-        if (
-            inputCode.trim() !==
-            pendingSignup.code
-        ) {
+        } else {
 
             showToast(
                 "❌ کد وارد شده اشتباه است.",
                 "error"
             );
 
-            return;
         }
 
-        /* ساخت کاربر نهایی */
-
-        const newUser = {
-
-            id:
-                "USER-" +
-                Date.now(),
-
-            name:
-                pendingSignup.name,
-
-            phone:
-                pendingSignup.phone,
-
-            username:
-                pendingSignup.username,
-
-            passwordHash:
-                "hash_" +
-                pendingSignup.password,
-
-            createdAt:
-                new Date().toLocaleString(
-                    "fa-IR"
-                ),
-
-            orderCount: 0
-
-        };
-
-        /* ثبت کاربر */
-
-        setState(prev => ({
-
-            ...prev,
-
-            users: [
-                ...prev.users,
-                newUser
-            ],
-
-            currentUser: {
-                ...newUser,
-                role: "user"
-            },
-
-            otpRequests:
-                prev.otpRequests.map(
-                    request =>
-                        request.id ===
-                        pendingSignup.requestId
-                            ? {
-                                ...request,
-                                status:
-                                    "تأیید شده"
-                            }
-                            : request
-                )
-
-        }));
-
-        setPendingSignup(null);
-
-        setView("welcome_user");
-
-        showToast(
-            "🎉 ثبت‌نام با موفقیت انجام شد."
-        );
     };
 
-    /* =========================================================
+    /* =====================================================
        ورود
-    ========================================================= */
+    ===================================================== */
 
     const handleLogin = (
         username,
         password
     ) => {
 
-        /* ورود مدیر */
-
-        if (
-            username.trim() ===
-            ADMIN_USER.trim() &&
-            password ===
-            ADMIN_PASS
+        if(
+            username.trim() === ADMIN_USER &&
+            password === ADMIN_PASS
         ) {
 
             setState(prev => ({
 
                 ...prev,
 
-                currentUser: {
-
-                    username:
-                        ADMIN_USER,
-
-                    name:
-                        "مدیر کل",
-
-                    role:
-                        "admin"
-
+                currentUser:{
+                    username:ADMIN_USER,
+                    name:"مدیر کل",
+                    role:"admin"
                 }
 
             }));
 
-            setView(
-                "admin_dashboard"
-            );
+            setView("admin_dashboard");
 
             showToast(
                 "👑 خوش آمدید مدیر محترم"
@@ -580,31 +563,23 @@ function App() {
             return;
         }
 
-        /* ورود کاربر */
-
         const user =
             state.users.find(
                 u =>
-                    u.username ===
-                    username &&
+                    u.username === username &&
                     u.passwordHash ===
-                    "hash_" +
-                    password
+                    "hash_" + password
             );
 
-        if (user) {
+        if(user) {
 
             setState(prev => ({
 
                 ...prev,
 
-                currentUser: {
-
+                currentUser:{
                     ...user,
-
-                    role:
-                        "user"
-
+                    role:"user"
                 }
 
             }));
@@ -623,17 +598,16 @@ function App() {
             );
 
         }
+
     };
 
-    /* =========================================================
-       پرداخت
-    ========================================================= */
+    /* =====================================================
+       شروع پرداخت
+    ===================================================== */
 
-    const startPayment = (
-        product
-    ) => {
+    const startPayment = (product) => {
 
-        if (!state.currentUser) {
+        if(!state.currentUser) {
 
             showToast(
                 "لطفاً ابتدا وارد حساب خود شوید.",
@@ -648,19 +622,18 @@ function App() {
         setSelectedProduct(product);
 
         setView("card_payment");
+
     };
 
-    /* =========================================================
+    /* =====================================================
        ثبت رسید
-    ========================================================= */
+    ===================================================== */
 
-    const submitReceipt = async (
-        e
-    ) => {
+    const submitReceipt = async (e) => {
 
         e.preventDefault();
 
-        if (!selectedProduct) {
+        if(!selectedProduct) {
 
             showToast(
                 "محصول انتخاب نشده است.",
@@ -675,10 +648,10 @@ function App() {
                 'input[type="file"]'
             );
 
-        const file =
+        const receiptFile =
             fileInput.files[0];
 
-        if (!file) {
+        if(!receiptFile) {
 
             showToast(
                 "لطفاً عکس رسید را انتخاب کنید.",
@@ -689,7 +662,9 @@ function App() {
         }
 
         const receipt =
-            await handleFileUpload(file);
+            await handleFileUpload(
+                receiptFile
+            );
 
         const order = {
 
@@ -746,7 +721,7 @@ function App() {
 
             ...prev,
 
-            orders: [
+            orders:[
                 order,
                 ...prev.orders
             ]
@@ -760,15 +735,14 @@ function App() {
         showToast(
             "✅ رسید برای مدیر ارسال شد."
         );
+
     };
 
-    /* =========================================================
+    /* =====================================================
        تأیید سفارش
-    ========================================================= */
+    ===================================================== */
 
-    const approveOrder = (
-        orderId
-    ) => {
+    const approveOrder = (orderId) => {
 
         setState(prev => ({
 
@@ -778,12 +752,11 @@ function App() {
                 prev.orders.map(
                     order =>
                         order.id === orderId
-                            ? {
-                                ...order,
-                                status:
-                                    "تأیید شده"
-                            }
-                            : order
+                        ? {
+                            ...order,
+                            status:"تأیید شده"
+                        }
+                        : order
                 )
 
         }));
@@ -791,15 +764,14 @@ function App() {
         showToast(
             "✅ سفارش تأیید شد."
         );
+
     };
 
-    /* =========================================================
+    /* =====================================================
        رد سفارش
-    ========================================================= */
+    ===================================================== */
 
-    const rejectOrder = (
-        orderId
-    ) => {
+    const rejectOrder = (orderId) => {
 
         setState(prev => ({
 
@@ -809,43 +781,38 @@ function App() {
                 prev.orders.map(
                     order =>
                         order.id === orderId
-                            ? {
-                                ...order,
-                                status:
-                                    "رد شده"
-                            }
-                            : order
+                        ? {
+                            ...order,
+                            status:"رد شده"
+                        }
+                        : order
                 )
 
         }));
 
         showToast(
-            "❌ سفارش رد شد."
+            "❌ رسید رد شد."
         );
+
     };
 
-    /* =========================================================
+    /* =====================================================
        دانلود
-    ========================================================= */
+    ===================================================== */
 
-    const downloadFile = (
-        order
-    ) => {
+    const downloadFile = (order) => {
 
-        if (
-            order.status !==
-            "تأیید شده"
-        ) {
+        if(order.status !== "تأیید شده") {
 
             showToast(
-                "دانلود هنوز فعال نیست.",
+                "دانلود هنوز فعال نشده است.",
                 "error"
             );
 
             return;
         }
 
-        if (!order.fileData) {
+        if(!order.fileData) {
 
             showToast(
                 "فایل محصول موجود نیست.",
@@ -869,1978 +836,1782 @@ function App() {
         a.click();
 
         document.body.removeChild(a);
+
     };
 
-    /* =========================================================
-       حذف درخواست OTP
-    ========================================================= */
-
-    const deleteOtpRequest = (
-        requestId
-    ) => {
-
-        setState(prev => ({
-
-            ...prev,
-
-            otpRequests:
-                prev.otpRequests.filter(
-                    r =>
-                        r.id !== requestId
-                )
-
-        }));
-
-        showToast(
-            "درخواست حذف شد."
-        );
-    };
-
-    /* =========================================================
-       محصولات
-    ========================================================= */
+    /* =====================================================
+       فیلتر محصولات
+    ===================================================== */
 
     const filteredSchoolPacks =
         state.schoolPacks.filter(
             p =>
-                schoolGradeFilter ===
-                "همه" ||
-                p.grade ===
-                schoolGradeFilter
+                schoolGradeFilter === "همه" ||
+                p.grade === schoolGradeFilter
         );
 
     const filteredAiPacks =
         state.aiPacks.filter(
             p =>
-                aiCategoryFilter ===
-                "همه" ||
-                p.category ===
-                aiCategoryFilter
+                aiCategoryFilter === "همه" ||
+                p.category === aiCategoryFilter
         );
 
-    /* =========================================================
-       Render
-    ========================================================= */
+    /* =====================================================
+       RENDER
+    ===================================================== */
 
     return (
 
-        <div className="min-h-screen flex flex-col">
-
-            <div className="flex-1">
-
-                {/* HEADER */}
-
-                <header className="sticky top-0 z-40 glass border-b shadow-sm">
-
-                    <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-
-                        <button
-                            onClick={() =>
-                                setView("welcome")
-                            }
-                            className="text-xl font-black bg-gradient-to-r from-indigo-600 to-sky-500 bg-clip-text text-transparent"
-                        >
-                            آکادمی هوش برتر
-                        </button>
-
-                        <nav className="hidden md:flex gap-2">
-
-                            <button
-                                onClick={() =>
-                                    setView("school")
-                                }
-                                className="px-3 py-2 text-sm font-bold"
-                            >
-                                📚 درس و مدرسه
-                            </button>
-
-                            <button
-                                onClick={() =>
-                                    setView("ai")
-                                }
-                                className="px-3 py-2 text-sm font-bold"
-                            >
-                                🤖 دنیای AI
-                            </button>
-
-                            <button
-                                onClick={() =>
-                                    setView("rules")
-                                }
-                                className="px-3 py-2 text-sm"
-                            >
-                                قوانین
-                            </button>
-
-                        </nav>
-
-                        <div>
-
-                            {state.currentUser ? (
-
-                                <div className="flex items-center gap-2">
-
-                                    {state.currentUser.role ===
-                                    "admin" ? (
-
-                                        <button
-                                            onClick={() =>
-                                                setView(
-                                                    "admin_dashboard"
-                                                )
-                                            }
-                                            className="bg-amber-100 px-4 py-2 rounded-xl text-sm font-bold"
-                                        >
-                                            🛡️ مدیریت
-                                        </button>
-
-                                    ) : (
-
-                                        <button
-                                            onClick={() =>
-                                                setView(
-                                                    "user_panel"
-                                                )
-                                            }
-                                            className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold"
-                                        >
-                                            👤 پنل من
-                                        </button>
-
-                                    )}
-
-                                    <button
-                                        onClick={() => {
-
-                                            setState(
-                                                prev => ({
-                                                    ...prev,
-                                                    currentUser:
-                                                        null
-                                                })
-                                            );
-
-                                            setView(
-                                                "welcome"
-                                            );
-
-                                        }}
-                                        className="text-rose-600 font-bold text-sm"
-                                    >
-                                        خروج
-                                    </button>
+<div className="min-h-screen flex flex-col">
 
-                                </div>
+<div className="flex-1">
 
-                            ) : (
+{/* =====================================================
+    HEADER
+===================================================== */}
 
-                                <div className="flex gap-2">
+<header className="sticky top-0 z-40 glass border-b border-slate-200 shadow-sm">
 
-                                    <button
-                                        onClick={() =>
-                                            setView(
-                                                "login"
-                                            )
-                                        }
-                                        className="px-3 py-2 text-sm font-bold"
-                                    >
-                                        ورود
-                                    </button>
+<div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
 
-                                    <button
-                                        onClick={() =>
-                                            setView(
-                                                "signup"
-                                            )
-                                        }
-                                        className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold"
-                                    >
-                                        ثبت‌نام
-                                    </button>
+<div className="flex items-center gap-6">
 
-                                </div>
+<button
+onClick={() => setView("welcome")}
+className="text-xl font-black bg-gradient-to-r from-indigo-600 to-sky-500 bg-clip-text text-transparent"
+>
+آکادمی هوش برتر
+</button>
 
-                            )}
+<nav className="hidden md:flex gap-2">
 
-                        </div>
+<button
+onClick={() => setView("school")}
+className="px-3 py-2 text-sm font-semibold"
+>
+📚 درس و مدرسه
+</button>
 
-                    </div>
+<button
+onClick={() => setView("ai")}
+className="px-3 py-2 text-sm font-semibold"
+>
+🤖 دنیای AI
+</button>
 
-                </header>
+<button
+onClick={() => setView("rules")}
+className="px-3 py-2 text-sm font-semibold"
+>
+قوانین و مقررات
+</button>
 
-                {/* WELCOME */}
+</nav>
 
-                {view === "welcome" && (
+</div>
 
-                    <div className="max-w-5xl mx-auto px-4 py-16 text-center">
+<div>
 
-                        <h1 className="text-4xl font-black mb-6">
-                            به آکادمی هوش برتر خوش آمدید ✨
-                        </h1>
+{state.currentUser ? (
 
-                        <div className="grid md:grid-cols-2 gap-8">
+<div className="flex items-center gap-2">
 
-                            <div
-                                onClick={() =>
-                                    setView("school")
-                                }
-                                className="bg-white p-8 rounded-3xl border shadow-xl cursor-pointer"
-                            >
+{state.currentUser.role === "admin" ? (
 
-                                <div className="text-4xl">
-                                    📚
-                                </div>
+<button
+onClick={() => setView("admin_dashboard")}
+className="bg-amber-100 px-4 py-2 rounded-xl text-sm font-bold"
+>
+🛡️ پنل مدیریت
+</button>
 
-                                <h2 className="text-2xl font-bold mt-4">
-                                    درس و مدرسه
-                                </h2>
+) : (
 
-                                <p className="text-slate-500 mt-2">
-                                    محصولات آموزشی پایه چهارم تا نهم
-                                </p>
+<button
+onClick={() => setView("user_panel")}
+className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold"
+>
+👤 پنل کاربری
+</button>
 
-                            </div>
+)}
 
-                            <div
-                                onClick={() =>
-                                    setView("ai")
-                                }
-                                className="bg-white p-8 rounded-3xl border shadow-xl cursor-pointer"
-                            >
+<button
+onClick={() => {
 
-                                <div className="text-4xl">
-                                    🤖
-                                </div>
+setState(prev => ({
+    ...prev,
+    currentUser:null
+}));
 
-                                <h2 className="text-2xl font-bold mt-4">
-                                    دنیای AI
-                                </h2>
+setView("welcome");
 
-                                <p className="text-slate-500 mt-2">
-                                    آموزش و محصولات هوش مصنوعی
-                                </p>
+}}
+className="text-rose-500 p-2 text-sm font-bold"
+>
+خروج
+</button>
 
-                            </div>
+</div>
 
-                        </div>
+) : (
 
-                    </div>
+<div className="flex items-center gap-2">
 
-                )}
+<button
+onClick={() => setView("login")}
+className="text-slate-700 text-sm font-semibold px-2"
+>
+ورود
+</button>
 
-                {/* SIGNUP */}
+<button
+onClick={() => setView("signup")}
+className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold"
+>
+ثبت‌نام
+</button>
 
-                {view === "signup" && (
+</div>
 
-                    <div className="max-w-md mx-auto my-12 p-8 bg-white rounded-3xl shadow-xl border">
+)}
 
-                        <h2 className="text-2xl font-black text-center mb-6">
-                            ثبت‌نام
-                        </h2>
+</div>
 
-                        <form
-                            onSubmit={e => {
+</div>
 
-                                e.preventDefault();
+</header>
 
-                                const f =
-                                    new FormData(
-                                        e.target
-                                    );
+{/* =====================================================
+    WELCOME
+===================================================== */}
 
-                                handleSignupStep1({
+{view === "welcome" && (
 
-                                    name:
-                                        f.get("name"),
+<div className="max-w-5xl mx-auto px-4 py-16 text-center">
 
-                                    phone:
-                                        f.get("phone"),
+<h1 className="text-4xl font-black text-slate-900 mb-6">
+به آکادمی هوش برتر خوش آمدید ✨
+</h1>
 
-                                    username:
-                                        f.get("username"),
+<div className="grid md:grid-cols-2 gap-8">
 
-                                    password:
-                                        f.get("password"),
+<div
+onClick={() => setView("school")}
+className="bg-white p-8 rounded-3xl border shadow-xl text-right cursor-pointer"
+>
 
-                                    confirmPassword:
-                                        f.get(
-                                            "confirmPassword"
-                                        )
+<div className="text-3xl mb-4">
+📚
+</div>
 
-                                });
+<h2 className="text-2xl font-bold mb-2">
+درس و مدرسه
+</h2>
 
-                            }}
-                            className="space-y-4"
-                        >
+<p className="text-slate-500 text-sm">
+جزوه، آزمون و نمونه سوالات آموزشی
+</p>
 
-                            <input
-                                required
-                                name="name"
-                                placeholder="نام و نام خانوادگی"
-                                className="w-full p-3 border rounded-xl"
-                            />
+</div>
 
-                            <input
-                                required
-                                name="phone"
-                                placeholder="شماره تماس"
-                                inputMode="tel"
-                                className="w-full p-3 border rounded-xl"
-                            />
+<div
+onClick={() => setView("ai")}
+className="bg-white p-8 rounded-3xl border shadow-xl text-right cursor-pointer"
+>
 
-                            <input
-                                required
-                                name="username"
-                                placeholder="نام کاربری"
-                                className="w-full p-3 border rounded-xl"
-                            />
+<div className="text-3xl mb-4">
+🤖
+</div>
 
-                            <input
-                                required
-                                type="password"
-                                name="password"
-                                placeholder="رمز عبور"
-                                className="w-full p-3 border rounded-xl"
-                            />
+<h2 className="text-2xl font-bold mb-2">
+دنیای AI
+</h2>
 
-                            <input
-                                required
-                                type="password"
-                                name="confirmPassword"
-                                placeholder="تکرار رمز عبور"
-                                className="w-full p-3 border rounded-xl"
-                            />
+<p className="text-slate-500 text-sm">
+پرامپت، آموزش هوش مصنوعی و دوره‌های آموزشی
+</p>
 
-                            <button
-                                type="submit"
-                                className="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold"
-                            >
-                                ثبت‌نام و دریافت کد
-                            </button>
+</div>
 
-                        </form>
+</div>
 
-                    </div>
+</div>
 
-                )}
+)}
 
-                {/* OTP */}
+{/* =====================================================
+    WELCOME USER
+===================================================== */}
 
-                {view === "otp_verify" && (
+{view === "welcome_user" && (
 
-                    <div className="max-w-md mx-auto my-12 p-8 bg-white rounded-3xl shadow-xl border text-center">
+<div className="max-w-xl mx-auto my-16 bg-white p-8 rounded-3xl border shadow-xl text-center">
 
-                        <div className="text-5xl mb-4">
-                            🔐
-                        </div>
+<div className="text-5xl mb-4">
+🎉
+</div>
 
-                        <h2 className="text-xl font-black">
-                            تأیید شماره تماس
-                        </h2>
+<h1 className="text-2xl font-black mb-3">
+ثبت‌نام با موفقیت انجام شد
+</h1>
 
-                        <p className="text-sm text-slate-500 mt-3">
-                            کدی که مدیر برای شما ارسال کرده وارد کنید.
-                        </p>
+<p className="text-slate-500 mb-6">
+حساب شما با موفقیت ایجاد شد.
+</p>
 
-                        <form
-                            onSubmit={e => {
+<button
+onClick={() => setView("school")}
+className="bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold"
+>
+ورود به آکادمی
+</button>
 
-                                e.preventDefault();
+</div>
 
-                                handleVerifyOtp(
-                                    e.target.code.value
-                                );
+)}
 
-                            }}
-                            className="space-y-4 mt-6"
-                        >
+{/* =====================================================
+    SIGNUP
+===================================================== */}
 
-                            <input
-                                required
-                                name="code"
-                                maxLength="6"
-                                inputMode="numeric"
-                                placeholder="کد ۶ رقمی"
-                                className="w-full p-4 border rounded-xl text-center text-2xl font-black tracking-widest"
-                            />
+{view === "signup" && (
 
-                            <button
-                                type="submit"
-                                className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold"
-                            >
-                                تأیید کد
-                            </button>
+<div className="max-w-md mx-auto my-12 p-8 bg-white rounded-3xl shadow-xl border">
 
-                        </form>
+<h2 className="text-2xl font-bold text-center mb-6">
+ثبت‌نام کاربران
+</h2>
 
-                    </div>
+<form
+onSubmit={e => {
 
-                )}
+e.preventDefault();
 
-                {/* LOGIN */}
+const f =
+new FormData(e.target);
 
-                {view === "login" && (
+handleSignupStep1({
 
-                    <div className="max-w-md mx-auto my-12 p-8 bg-white rounded-3xl shadow-xl border">
+name:f.get("name"),
 
-                        <h2 className="text-2xl font-black text-center mb-6">
-                            ورود به حساب
-                        </h2>
+phone:f.get("phone"),
 
-                        <form
-                            onSubmit={e => {
+username:f.get("username"),
 
-                                e.preventDefault();
+password:f.get("password"),
 
-                                handleLogin(
-                                    e.target.username.value,
-                                    e.target.password.value
-                                );
+confirmPassword:
+f.get("confirmPassword")
 
-                            }}
-                            className="space-y-4"
-                        >
+});
 
-                            <input
-                                required
-                                name="username"
-                                placeholder="نام کاربری"
-                                autoComplete="username"
-                                className="w-full p-3 border rounded-xl"
-                            />
+}}
+className="space-y-4"
+>
 
-                            <input
-                                required
-                                type="password"
-                                name="password"
-                                placeholder="رمز عبور"
-                                autoComplete="current-password"
-                                className="w-full p-3 border rounded-xl"
-                            />
+<input
+required
+name="name"
+placeholder="نام و نام خانوادگی"
+className="w-full p-3 border rounded-xl"
+/>
 
-                            <button
-                                type="submit"
-                                className="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold"
-                            >
-                                ورود
-                            </button>
+<input
+required
+name="phone"
+placeholder="شماره تماس"
+className="w-full p-3 border rounded-xl"
+/>
 
-                        </form>
+<input
+required
+name="username"
+placeholder="نام کاربری"
+className="w-full p-3 border rounded-xl"
+/>
 
-                    </div>
+<input
+required
+type="password"
+name="password"
+placeholder="رمز عبور"
+className="w-full p-3 border rounded-xl"
+/>
 
-                )}
+<input
+required
+type="password"
+name="confirmPassword"
+placeholder="تکرار رمز عبور"
+className="w-full p-3 border rounded-xl"
+/>
 
-                {/* USER WELCOME */}
+<button
+type="submit"
+className="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl"
+>
+دریافت کد تأیید
+</button>
 
-                {view === "welcome_user" && (
+</form>
 
-                    <div className="max-w-xl mx-auto text-center py-20 px-4">
+</div>
 
-                        <div className="text-6xl mb-5">
-                            🎉
-                        </div>
+)}
 
-                        <h1 className="text-3xl font-black">
-                            ثبت‌نام با موفقیت انجام شد
-                        </h1>
+{/* =====================================================
+    OTP
+===================================================== */}
 
-                        <p className="text-slate-500 mt-4">
-                            حساب شما فعال شد.
-                        </p>
+{view === "otp_verify" && (
 
-                        <button
-                            onClick={() =>
-                                setView("school")
-                            }
-                            className="mt-8 bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold"
-                        >
-                            ورود به آکادمی
-                        </button>
+<div className="max-w-md mx-auto my-12 p-8 bg-white rounded-3xl shadow-xl border text-center">
 
-                    </div>
+<div className="text-4xl mb-4">
+📱
+</div>
 
-                )}
+<h2 className="text-xl font-bold mb-3">
+تأیید شماره همراه
+</h2>
 
-                {/* SCHOOL */}
+<p className="text-xs text-slate-500 mb-6">
+کد تأیید برای مدیر ساخته شده و در پنل مدیریت قابل مشاهده است.
+</p>
 
-                {view === "school" && (
+<form
+onSubmit={e => {
 
-                    <div className="max-w-7xl mx-auto px-4 py-8">
+e.preventDefault();
 
-                        <div className="bg-emerald-600 text-white p-8 rounded-3xl mb-7">
+handleVerifyOtp(
+e.target.code.value
+);
 
-                            <h1 className="text-3xl font-black">
-                                📚 درس و مدرسه
-                            </h1>
+}}
+className="space-y-4"
+>
 
-                            <p className="mt-2 text-sm">
-                                محصولات آموزشی پایه چهارم تا نهم
-                            </p>
+<input
+required
+name="code"
+maxLength="6"
+inputMode="numeric"
+className="w-full text-center text-2xl font-bold p-3 border rounded-xl"
+placeholder="------"
+/>
 
-                        </div>
+<button
+type="submit"
+className="w-full bg-amber-500 text-white font-bold py-3 rounded-xl"
+>
+تأیید کد
+</button>
 
-                        <div className="flex gap-2 overflow-x-auto no-scrollbar mb-7">
+</form>
 
-                            {[
-                                "همه",
-                                "پایه چهارم",
-                                "پایه پنجم",
-                                "پایه ششم",
-                                "پایه هفتم",
-                                "پایه هشتم",
-                                "پایه نهم"
-                            ].map(grade => (
+</div>
 
-                                <button
-                                    key={grade}
-                                    onClick={() =>
-                                        setSchoolGradeFilter(
-                                            grade
-                                        )
-                                    }
-                                    className={
-                                        "px-4 py-2 rounded-xl whitespace-nowrap text-sm font-bold " +
-                                        (
-                                            schoolGradeFilter ===
-                                            grade
-                                                ? "bg-emerald-600 text-white"
-                                                : "bg-white border"
-                                        )
-                                    }
-                                >
-                                    {grade}
-                                </button>
+)}
 
-                            ))}
+{/* =====================================================
+    LOGIN
+===================================================== */}
 
-                        </div>
+{view === "login" && (
 
-                        {filteredSchoolPacks.length === 0 ? (
+<div className="max-w-md mx-auto my-12 p-8 bg-white rounded-3xl shadow-xl border">
 
-                            <div className="bg-white border rounded-2xl p-10 text-center text-slate-400">
-                                هنوز محصولی اضافه نشده است.
-                            </div>
+<h2 className="text-2xl font-bold text-center mb-6">
+ورود به حساب
+</h2>
 
-                        ) : (
+<form
+onSubmit={e => {
 
-                            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+e.preventDefault();
 
-                                {filteredSchoolPacks.map(
-                                    product => (
+handleLogin(
+e.target.username.value,
+e.target.password.value
+);
 
-                                        <div
-                                            key={product.id}
-                                            className="bg-white border rounded-2xl p-5 shadow-sm"
-                                        >
+}}
+className="space-y-4"
+>
 
-                                            <span className="bg-emerald-50 text-emerald-700 px-2 py-1 rounded text-xs font-bold">
-                                                {product.grade}
-                                            </span>
+<input
+required
+name="username"
+placeholder="نام کاربری"
+className="w-full p-3 border rounded-xl"
+/>
 
-                                            <h3 className="text-lg font-black mt-4">
-                                                {product.title}
-                                            </h3>
+<input
+required
+type="password"
+name="password"
+placeholder="رمز عبور"
+className="w-full p-3 border rounded-xl"
+/>
 
-                                            <p className="text-sm text-slate-500 mt-2">
-                                                {product.desc}
-                                            </p>
+<button
+type="submit"
+className="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl"
+>
+ورود
+</button>
 
-                                            <div className="border-t mt-5 pt-4 flex items-center justify-between">
+</form>
 
-                                                <strong>
-                                                    {Number(
-                                                        product.price
-                                                    ).toLocaleString()}
-                                                    {" "}
-                                                    تومان
-                                                </strong>
+</div>
 
-                                                <button
-                                                    onClick={() => {
+)}
 
-                                                        setSelectedProduct(
-                                                            product
-                                                        );
+{/* =====================================================
+    SCHOOL
+===================================================== */}
 
-                                                        setView(
-                                                            "product_detail"
-                                                        );
+{view === "school" && (
 
-                                                    }}
-                                                    className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold"
-                                                >
-                                                    مشاهده و خرید
-                                                </button>
+<div className="max-w-7xl mx-auto px-4 py-8">
 
-                                            </div>
+<div className="bg-emerald-600 text-white p-8 rounded-3xl mb-8">
 
-                                        </div>
+<h1 className="text-2xl font-black">
+📚 درس و مدرسه
+</h1>
 
-                                    )
-                                )}
+<p className="text-xs mt-2">
+محصولات آموزشی پایه چهارم تا نهم
+</p>
 
-                            </div>
+</div>
 
-                        )}
+<div className="flex gap-2 mb-6 overflow-x-auto no-scrollbar">
 
-                    </div>
+{[
+"همه",
+"پایه چهارم",
+"پایه پنجم",
+"پایه ششم",
+"پایه هفتم",
+"پایه هشتم",
+"پایه نهم"
+].map(g => (
 
-                )}
+<button
+key={g}
+onClick={() => setSchoolGradeFilter(g)}
+className={
+`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${
+schoolGradeFilter === g
+? "bg-emerald-600 text-white"
+: "bg-white border"
+}`
+}
+>
+{g}
+</button>
 
-                {/* AI */}
+))}
 
-                {view === "ai" && (
+</div>
 
-                    <div className="max-w-7xl mx-auto px-4 py-8">
+{filteredSchoolPacks.length === 0 ? (
 
-                        <div className="bg-purple-600 text-white p-8 rounded-3xl mb-7">
+<div className="bg-white border rounded-2xl p-10 text-center text-slate-400">
+هنوز محصولی اضافه نشده است.
+</div>
 
-                            <h1 className="text-3xl font-black">
-                                🤖 دنیای AI
-                            </h1>
+) : (
 
-                            <p className="mt-2 text-sm">
-                                محصولات و آموزش‌های هوش مصنوعی
-                            </p>
+<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                        </div>
+{filteredSchoolPacks.map(p => (
 
-                        <div className="flex gap-2 overflow-x-auto mb-7">
+<div
+key={p.id}
+className="bg-white border rounded-2xl p-4 shadow-sm"
+>
 
-                            {[
-                                "همه",
-                                "پرامپت",
-                                "دوره AI",
-                                "آموزش InShot"
-                            ].map(category => (
+<span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-1 rounded">
+{p.grade}
+</span>
 
-                                <button
-                                    key={category}
-                                    onClick={() =>
-                                        setAiCategoryFilter(
-                                            category
-                                        )
-                                    }
-                                    className={
-                                        "px-4 py-2 rounded-xl whitespace-nowrap font-bold " +
-                                        (
-                                            aiCategoryFilter ===
-                                            category
-                                                ? "bg-purple-600 text-white"
-                                                : "bg-white border"
-                                        )
-                                    }
-                                >
-                                    {category}
-                                </button>
+<h3 className="font-bold text-lg mt-3">
+{p.title}
+</h3>
 
-                            ))}
+<p className="text-xs text-slate-500 my-2">
+{p.desc}
+</p>
 
-                        </div>
+<div className="flex justify-between items-center border-t pt-3 mt-3">
 
-                        {filteredAiPacks.length === 0 ? (
+<span className="font-bold">
+{Number(p.price).toLocaleString()}
+ تومان
+</span>
 
-                            <div className="bg-white border rounded-2xl p-10 text-center text-slate-400">
-                                هنوز محصولی اضافه نشده است.
-                            </div>
+<button
+onClick={() => {
 
-                        ) : (
+setSelectedProduct(p);
+setView("product_detail");
 
-                            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+}}
+className="bg-emerald-600 text-white px-3 py-2 rounded-xl text-xs font-bold"
+>
+مشاهده و خرید
+</button>
 
-                                {filteredAiPacks.map(
-                                    product => (
+</div>
 
-                                        <div
-                                            key={product.id}
-                                            className="bg-white border rounded-2xl p-5 shadow-sm"
-                                        >
+</div>
 
-                                            <span className="bg-purple-50 text-purple-700 px-2 py-1 rounded text-xs font-bold">
-                                                {product.category}
-                                            </span>
+))}
 
-                                            <h3 className="text-lg font-black mt-4">
-                                                {product.title}
-                                            </h3>
+</div>
 
-                                            <p className="text-sm text-slate-500 mt-2">
-                                                {product.desc}
-                                            </p>
+)}
 
-                                            <div className="border-t mt-5 pt-4 flex items-center justify-between">
+</div>
 
-                                                <strong>
-                                                    {Number(
-                                                        product.price
-                                                    ).toLocaleString()}
-                                                    {" "}
-                                                    تومان
-                                                </strong>
+)}
 
-                                                <button
-                                                    onClick={() => {
+{/* =====================================================
+    AI
+===================================================== */}
 
-                                                        setSelectedProduct(
-                                                            product
-                                                        );
+{view === "ai" && (
 
-                                                        setView(
-                                                            "product_detail"
-                                                        );
+<div className="max-w-7xl mx-auto px-4 py-8">
 
-                                                    }}
-                                                    className="bg-purple-600 text-white px-4 py-2 rounded-xl text-xs font-bold"
-                                                >
-                                                    مشاهده و خرید
-                                                </button>
+<div className="bg-purple-600 text-white p-8 rounded-3xl mb-8">
 
-                                            </div>
+<h1 className="text-2xl font-black">
+🤖 دنیای AI
+</h1>
 
-                                        </div>
+<p className="text-xs mt-2">
+پرامپت و آموزش هوش مصنوعی
+</p>
 
-                                    )
-                                )}
+</div>
 
-                            </div>
+<div className="flex gap-2 mb-6 overflow-x-auto">
 
-                        )}
+{[
+"همه",
+"پرامپت",
+"دوره AI",
+"آموزش InShot"
+].map(c => (
 
-                    </div>
+<button
+key={c}
+onClick={() => setAiCategoryFilter(c)}
+className={
+`px-4 py-2 rounded-xl text-xs font-bold ${
+aiCategoryFilter === c
+? "bg-purple-600 text-white"
+: "bg-white border"
+}`
+}
+>
+{c}
+</button>
 
-                )}
+))}
 
-                {/* PRODUCT DETAIL */}
+</div>
 
-                {view === "product_detail" &&
-                    selectedProduct && (
+{filteredAiPacks.length === 0 ? (
 
-                    <div className="max-w-md mx-auto my-10 p-7 bg-white rounded-3xl border shadow-xl">
+<div className="bg-white border rounded-2xl p-10 text-center text-slate-400">
+هنوز محصولی اضافه نشده است.
+</div>
 
-                        <h2 className="text-xl font-black border-b pb-4">
-                            🧾 پیش‌فاکتور
-                        </h2>
+) : (
 
-                        <div className="space-y-4 my-6">
+<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                            <div className="flex justify-between gap-3">
-                                <span className="text-slate-500">
-                                    محصول
-                                </span>
+{filteredAiPacks.map(p => (
 
-                                <strong>
-                                    {selectedProduct.title}
-                                </strong>
-                            </div>
+<div
+key={p.id}
+className="bg-white border rounded-2xl p-4 shadow-sm"
+>
 
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">
-                                    مبلغ
-                                </span>
+<span className="text-[10px] bg-purple-50 text-purple-700 font-bold px-2 py-1 rounded">
+{p.category}
+</span>
 
-                                <strong className="text-indigo-600">
-                                    {Number(
-                                        selectedProduct.price
-                                    ).toLocaleString()}
-                                    {" "}
-                                    تومان
-                                </strong>
-                            </div>
+<h3 className="font-bold text-lg mt-3">
+{p.title}
+</h3>
 
-                        </div>
+<p className="text-xs text-slate-500 my-2">
+{p.desc}
+</p>
 
-                        <button
-                            onClick={() =>
-                                startPayment(
-                                    selectedProduct
-                                )
-                            }
-                            className="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold"
-                        >
-                            💳 پرداخت و ارسال رسید
-                        </button>
+<div className="flex justify-between items-center border-t pt-3 mt-3">
 
-                    </div>
+<span className="font-bold">
+{Number(p.price).toLocaleString()}
+ تومان
+</span>
 
-                )}
+<button
+onClick={() => {
 
-                {/* CARD PAYMENT */}
+setSelectedProduct(p);
+setView("product_detail");
 
-                {view === "card_payment" &&
-                    selectedProduct && (
+}}
+className="bg-purple-600 text-white px-3 py-2 rounded-xl text-xs font-bold"
+>
+مشاهده و خرید
+</button>
 
-                    <div className="max-w-md mx-auto my-10 p-7 bg-white rounded-3xl border shadow-xl">
+</div>
 
-                        <div className="text-center">
+</div>
 
-                            <div className="text-5xl">
-                                💳
-                            </div>
+))}
 
-                            <h2 className="text-2xl font-black mt-4">
-                                پرداخت کارت‌به‌کارت
-                            </h2>
+</div>
 
-                            <p className="text-sm text-slate-500 mt-2">
-                                مبلغ را به شماره کارت زیر واریز کنید.
-                            </p>
+)}
 
-                        </div>
+</div>
 
-                        {/* شماره کارت فقط اینجا */}
+)}
 
-                        <div className="bg-slate-900 text-white rounded-2xl p-6 mt-7 text-center">
+{/* =====================================================
+    PRODUCT DETAIL
+===================================================== */}
 
-                            <p className="text-xs text-slate-400">
-                                شماره کارت
-                            </p>
+{view === "product_detail" && selectedProduct && (
 
-                            <div className="text-2xl font-black tracking-widest mt-3">
-                                {CARD_DISPLAY}
-                            </div>
+<div className="max-w-md mx-auto my-10 p-6 bg-white rounded-3xl border shadow-xl">
 
-                            <button
-                                onClick={() =>
-                                    copyText(
-                                        CARD_NUMBER,
-                                        "✅ شماره کارت کپی شد",
-                                        showToast
-                                    )
-                                }
-                                className="mt-5 bg-white text-slate-900 px-6 py-3 rounded-xl font-bold"
-                            >
-                                📋 کپی شماره کارت
-                            </button>
+<h2 className="text-xl font-black border-b pb-4">
+🧾 پیش‌فاکتور خرید
+</h2>
 
-                        </div>
+<div className="my-6 space-y-4">
 
-                        <div className="bg-indigo-50 rounded-2xl p-4 mt-5">
+<div className="flex justify-between gap-4">
+<span className="text-slate-500">
+محصول:
+</span>
 
-                            <div className="flex justify-between">
-                                <span>
-                                    محصول:
-                                </span>
+<strong>
+{selectedProduct.title}
+</strong>
+</div>
 
-                                <strong>
-                                    {selectedProduct.title}
-                                </strong>
-                            </div>
+<div className="flex justify-between">
+<span className="text-slate-500">
+مبلغ:
+</span>
 
-                            <div className="flex justify-between mt-3">
-                                <span>
-                                    مبلغ:
-                                </span>
+<strong className="text-indigo-600">
+{Number(
+selectedProduct.price
+).toLocaleString()}
+ تومان
+</strong>
+</div>
 
-                                <strong className="text-indigo-600">
-                                    {Number(
-                                        selectedProduct.price
-                                    ).toLocaleString()}
-                                    {" "}
-                                    تومان
-                                </strong>
-                            </div>
+</div>
 
-                        </div>
+<button
+onClick={() => startPayment(selectedProduct)}
+className="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl"
+>
+💳 پرداخت و ارسال رسید
+</button>
 
-                        <form
-                            onSubmit={submitReceipt}
-                            className="mt-6"
-                        >
+</div>
 
-                            <label className="block font-bold mb-2">
-                                🧾 عکس رسید پرداخت
-                            </label>
+)}
 
-                            <input
-                                type="file"
-                                accept="image/*"
-                                required
-                                className="w-full border rounded-xl p-3 text-sm"
-                            />
+{/* =====================================================
+    CARD PAYMENT
+===================================================== */}
 
-                            <button
-                                type="submit"
-                                className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold mt-5"
-                            >
-                                📤 ارسال رسید
-                            </button>
+{view === "card_payment" && selectedProduct && (
 
-                        </form>
+<div className="max-w-md mx-auto my-10 p-6 bg-white rounded-3xl border shadow-xl">
 
-                    </div>
+<div className="text-center mb-6">
 
-                )}
+<div className="text-4xl mb-3">
+💳
+</div>
 
-                {/* USER PANEL */}
+<h2 className="text-xl font-black">
+پرداخت کارت‌به‌کارت
+</h2>
 
-                {view === "user_panel" &&
-                    state.currentUser && (
+<p className="text-xs text-slate-500 mt-2">
+مبلغ محصول را به شماره کارت زیر واریز کنید.
+</p>
 
-                    <div className="max-w-4xl mx-auto px-4 py-10">
+</div>
 
-                        <div className="bg-white rounded-3xl border shadow-sm p-6">
+{/* شماره کارت فقط اینجا نمایش داده می‌شود */}
 
-                            <h2 className="text-2xl font-black border-b pb-4">
-                                👤 پنل کاربری
-                            </h2>
+<div className="bg-slate-900 text-white rounded-2xl p-6 text-center">
 
-                            <div className="bg-indigo-50 rounded-2xl p-5 mt-5">
+<p className="text-xs text-slate-400 mb-3">
+شماره کارت
+</p>
 
-                                <p className="font-black">
-                                    {state.currentUser.name}
-                                </p>
+<div className="text-xl font-black tracking-wider">
+{CARD_DISPLAY}
+</div>
 
-                                <p className="text-sm text-slate-500 mt-2">
-                                    📱 {state.currentUser.phone}
-                                </p>
+<button
+onClick={copyCardNumber}
+className="mt-5 bg-white text-slate-900 px-5 py-2 rounded-xl text-sm font-bold"
+>
+📋 کپی شماره کارت
+</button>
 
-                            </div>
+</div>
 
-                            <h3 className="font-black mt-7 mb-4">
-                                📦 سفارش‌های من
-                            </h3>
+<div className="bg-indigo-50 rounded-2xl p-4 mt-5 text-sm">
 
-                            {state.orders.filter(
-                                order =>
-                                    order.userId ===
-                                    state.currentUser.id
-                            ).length === 0 ? (
+<div className="flex justify-between mb-2">
 
-                                <p className="text-center text-slate-400 py-8">
-                                    هنوز سفارشی ندارید.
-                                </p>
+<span>
+محصول:
+</span>
 
-                            ) : (
+<strong>
+{selectedProduct.title}
+</strong>
 
-                                <div className="space-y-4">
+</div>
 
-                                    {state.orders
-                                        .filter(
-                                            order =>
-                                                order.userId ===
-                                                state.currentUser.id
-                                        )
-                                        .map(order => (
+<div className="flex justify-between">
 
-                                            <div
-                                                key={order.id}
-                                                className="border rounded-2xl p-5 bg-slate-50"
-                                            >
+<span>
+مبلغ:
+</span>
 
-                                                <div className="flex justify-between gap-4">
+<strong className="text-indigo-600">
+{Number(
+selectedProduct.price
+).toLocaleString()}
+ تومان
+</strong>
 
-                                                    <div>
+</div>
 
-                                                        <h4 className="font-black">
-                                                            {order.title}
-                                                        </h4>
+</div>
 
-                                                        <p className="text-xs text-slate-500 mt-2">
-                                                            {Number(
-                                                                order.price
-                                                            ).toLocaleString()}
-                                                            {" "}
-                                                            تومان
-                                                        </p>
+<form
+onSubmit={submitReceipt}
+className="mt-6"
+>
 
-                                                        <p className="text-xs text-slate-500 mt-1">
-                                                            {order.date}
-                                                        </p>
+<label className="block font-bold text-sm mb-2">
+🧾 عکس رسید پرداخت
+</label>
 
-                                                    </div>
+<input
+type="file"
+accept="image/*"
+required
+className="w-full border rounded-xl p-3 text-xs"
+/>
 
-                                                    <span
-                                                        className={
-                                                            "h-fit px-3 py-1 rounded-xl text-xs font-bold " +
-                                                            (
-                                                                order.status ===
-                                                                "تأیید شده"
-                                                                    ? "bg-emerald-100 text-emerald-700"
-                                                                    : order.status ===
-                                                                    "رد شده"
-                                                                        ? "bg-rose-100 text-rose-700"
-                                                                        : "bg-amber-100 text-amber-700"
-                                                            )
-                                                        }
-                                                    >
-                                                        {order.status}
-                                                    </span>
+<button
+type="submit"
+className="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl mt-5"
+>
+📤 ارسال رسید برای مدیر
+</button>
 
-                                                </div>
+</form>
 
-                                                {order.status ===
-                                                "تأیید شده" ? (
+</div>
 
-                                                    <button
-                                                        onClick={() =>
-                                                            downloadFile(
-                                                                order
-                                                            )
-                                                        }
-                                                        className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold mt-5"
-                                                    >
-                                                        ⬇️ دانلود فایل
-                                                    </button>
+)}
 
-                                                ) : (
+{/* =====================================================
+    USER PANEL
+===================================================== */}
 
-                                                    <div className="bg-white border rounded-xl p-3 text-center text-xs text-slate-500 mt-5">
-                                                        🔒 دانلود پس از تأیید رسید فعال می‌شود.
-                                                    </div>
+{view === "user_panel" &&
+state.currentUser &&
+state.currentUser.role === "user" && (
 
-                                                )}
+<div className="max-w-4xl mx-auto p-6 my-8">
 
-                                            </div>
+<div className="bg-white rounded-3xl border shadow-sm p-6">
 
-                                        ))}
+<h2 className="text-xl font-black border-b pb-4 mb-5">
+👤 پنل کاربری
+</h2>
 
-                                </div>
+<div className="bg-indigo-50 rounded-2xl p-4 mb-6">
 
-                            )}
+<p className="font-bold">
+{state.currentUser.name}
+</p>
 
-                        </div>
+<p className="text-xs text-slate-500 mt-1">
+📱 {state.currentUser.phone}
+</p>
 
-                    </div>
+</div>
 
-                )}
+<h3 className="font-bold mb-4">
+📦 سفارش‌های من
+</h3>
 
-                {/* =========================================================
-                   ADMIN PANEL
-                ========================================================= */}
+{state.orders.filter(
+o =>
+o.username ===
+state.currentUser.username
+).length === 0 ? (
 
-                {view === "admin_dashboard" &&
-                    state.currentUser?.role === "admin" && (
+<p className="text-slate-400 text-center py-8">
+هنوز سفارشی ندارید.
+</p>
 
-                    <div className="max-w-7xl mx-auto px-4 py-8">
+) : (
 
-                        <div className="bg-slate-900 text-white p-7 rounded-3xl mb-7">
+<div className="space-y-4">
 
-                            <h1 className="text-2xl font-black">
-                                🛡️ پنل مدیریت
-                            </h1>
+{state.orders
+.filter(
+o =>
+o.username ===
+state.currentUser.username
+)
+.map(o => (
 
-                            <p className="text-slate-400 text-sm mt-2">
-                                مدیریت کدهای ثبت‌نام، کاربران، سفارش‌ها و محصولات
-                            </p>
+<div
+key={o.id}
+className="border rounded-2xl p-4 bg-slate-50"
+>
 
-                        </div>
+<div className="flex justify-between gap-3">
 
-                        {/* =================================================
-                            OTP REQUESTS
-                        ================================================= */}
+<div>
 
-                        <div className="bg-white border rounded-3xl p-6 shadow-sm mb-7">
+<h4 className="font-bold">
+{o.title}
+</h4>
 
-                            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+<p className="text-xs text-slate-500 mt-2">
+مبلغ:
+{" "}
+{Number(o.price).toLocaleString()}
+ تومان
+</p>
 
-                                <h2 className="text-xl font-black">
-                                    🔐 کدهای تأیید ثبت‌نام
-                                </h2>
+<p className="text-xs text-slate-500">
+تاریخ:
+{" "}
+{o.date}
+</p>
 
-                                <span className="bg-indigo-100 text-indigo-700 px-3 py-2 rounded-xl text-xs font-bold">
-                                    {
-                                        state.otpRequests.filter(
-                                            r =>
-                                                r.status ===
-                                                "در انتظار تأیید"
-                                        ).length
-                                    }
-                                    {" "}
-                                    درخواست در انتظار
-                                </span>
+</div>
 
-                            </div>
+<div>
 
-                            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-800 mb-5">
+{o.status === "تأیید شده" ? (
 
-                                💡 وقتی کاربر ثبت‌نام می‌کند، کد ۶ رقمی اینجا ساخته می‌شود.
-                                شماره و کد را کپی کن و خودت برای کاربر بفرست.
+<span className="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-xl text-xs font-bold">
+✅ تأیید شده
+</span>
 
-                            </div>
+) : o.status === "رد شده" ? (
 
-                            {state.otpRequests.length === 0 ? (
+<span className="bg-rose-100 text-rose-700 px-3 py-1 rounded-xl text-xs font-bold">
+❌ رد شده
+</span>
 
-                                <div className="text-center text-slate-400 py-10">
+) : (
 
-                                    هنوز درخواست ثبت‌نامی وجود ندارد.
+<span className="bg-amber-100 text-amber-700 px-3 py-1 rounded-xl text-xs font-bold">
+⏳ در انتظار بررسی
+</span>
 
-                                </div>
+)}
 
-                            ) : (
+</div>
 
-                                <div className="space-y-4">
+</div>
 
-                                    {state.otpRequests.map(
-                                        request => (
+<div className="mt-4">
 
-                                            <div
-                                                key={request.id}
-                                                className="border rounded-2xl p-5 bg-slate-50"
-                                            >
+{o.status === "تأیید شده" ? (
 
-                                                <div className="grid md:grid-cols-2 gap-4">
+<button
+onClick={() => downloadFile(o)}
+className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold"
+>
+⬇️ دانلود فایل
+</button>
 
-                                                    <div>
+) : (
 
-                                                        <p className="text-xs text-slate-400">
-                                                            👤 نام
-                                                        </p>
+<div className="text-center bg-white border rounded-xl p-3 text-xs text-slate-500">
+🔒 دانلود پس از تأیید رسید فعال می‌شود.
+</div>
 
-                                                        <p className="font-black mt-1">
-                                                            {request.name}
-                                                        </p>
+)}
 
-                                                    </div>
+</div>
 
-                                                    <div>
+</div>
 
-                                                        <p className="text-xs text-slate-400">
-                                                            👤 نام کاربری
-                                                        </p>
+))}
 
-                                                        <p className="font-bold mt-1">
-                                                            {request.username}
-                                                        </p>
+</div>
 
-                                                    </div>
+)}
 
-                                                    <div>
+</div>
 
-                                                        <p className="text-xs text-slate-400">
-                                                            📱 شماره تماس
-                                                        </p>
+</div>
 
-                                                        <div className="flex gap-2 mt-2">
+)}
 
-                                                            <div className="bg-white border rounded-xl px-3 py-2 font-bold direction-ltr">
-                                                                {request.phone}
-                                                            </div>
+{/* =====================================================
+    ADMIN PANEL
+===================================================== */}
 
-                                                            <button
-                                                                onClick={() =>
-                                                                    copyText(
-                                                                        request.phone,
-                                                                        "✅ شماره تماس کپی شد",
-                                                                        showToast
-                                                                    )
-                                                                }
-                                                                className="bg-indigo-600 text-white px-4 rounded-xl font-bold text-xs"
-                                                            >
-                                                                📋 کپی شماره
-                                                            </button>
+{view === "admin_dashboard" &&
+state.currentUser?.role === "admin" && (
 
-                                                        </div>
+<div className="max-w-7xl mx-auto px-4 py-8">
 
-                                                    </div>
+<div className="bg-slate-900 text-white p-6 rounded-3xl mb-8">
 
-                                                    <div>
+<h2 className="text-xl font-black">
+🛡️ پنل مدیریت آکادمی هوش برتر
+</h2>
 
-                                                        <p className="text-xs text-slate-400">
-                                                            🔢 کد تأیید
-                                                        </p>
+<p className="text-xs text-slate-400 mt-2">
+مدیریت کاربران، کدهای ثبت‌نام، سفارش‌ها و محصولات
+</p>
 
-                                                        <div className="flex gap-2 mt-2">
+</div>
 
-                                                            <div className="bg-white border rounded-xl px-4 py-2 text-xl font-black tracking-widest">
-                                                                {request.code}
-                                                            </div>
+{/* =====================================================
+    OTP REQUESTS
+===================================================== */}
 
-                                                            <button
-                                                                onClick={() =>
-                                                                    copyText(
-                                                                        request.code,
-                                                                        "✅ کد تأیید کپی شد",
-                                                                        showToast
-                                                                    )
-                                                                }
-                                                                className="bg-emerald-600 text-white px-4 rounded-xl font-bold text-xs"
-                                                            >
-                                                                📋 کپی کد
-                                                            </button>
+<div className="bg-white p-6 rounded-2xl border shadow-sm mb-6">
 
-                                                        </div>
+<div className="flex justify-between items-center mb-5">
 
-                                                    </div>
+<h3 className="font-black text-lg">
+📱 کدهای ثبت‌نام کاربران
+</h3>
 
-                                                </div>
+<span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-xl text-xs font-bold">
+{state.otpRequests.filter(
+r => r.status === "pending"
+).length}
+ مورد جدید
+</span>
 
-                                                <div className="border-t mt-5 pt-4 flex flex-wrap justify-between items-center gap-3">
+</div>
 
-                                                    <div className="text-xs text-slate-500">
-                                                        🕐 {request.createdAt}
-                                                    </div>
+{state.otpRequests.length === 0 ? (
 
-                                                    <div className="flex items-center gap-2">
+<p className="text-center text-slate-400 py-8 text-sm">
+هنوز درخواست ثبت‌نامی وجود ندارد.
+</p>
 
-                                                        <span
-                                                            className={
-                                                                "px-3 py-1 rounded-xl text-xs font-bold " +
-                                                                (
-                                                                    request.status ===
-                                                                    "تأیید شده"
-                                                                        ? "bg-emerald-100 text-emerald-700"
-                                                                        : "bg-amber-100 text-amber-700"
-                                                                )
-                                                            }
-                                                        >
-                                                            {request.status}
-                                                        </span>
+) : (
 
-                                                        <button
-                                                            onClick={() =>
-                                                                deleteOtpRequest(
-                                                                    request.id
-                                                                )
-                                                            }
-                                                            className="bg-rose-100 text-rose-600 px-3 py-1 rounded-xl text-xs font-bold"
-                                                        >
-                                                            🗑 حذف
-                                                        </button>
+<div className="space-y-4">
 
-                                                    </div>
+{state.otpRequests.map(r => (
 
-                                                </div>
+<div
+key={r.id}
+className="border rounded-2xl p-4 bg-slate-50"
+>
 
-                                            </div>
+<div className="grid md:grid-cols-2 gap-3 text-sm">
 
-                                        )
-                                    )}
+<div>
+<span className="text-slate-400">
+نام:
+</span>
 
-                                </div>
+<strong className="mr-2">
+{r.name}
+</strong>
+</div>
 
-                            )}
+<div>
+<span className="text-slate-400">
+شماره تماس:
+</span>
 
-                        </div>
+<strong className="mr-2 font-mono">
+{r.phone}
+</strong>
+</div>
 
-                        {/* =================================================
-                           ORDERS
-                        ================================================= */}
+<div>
+<span className="text-slate-400">
+نام کاربری:
+</span>
 
-                        <div className="bg-white border rounded-3xl p-6 shadow-sm mb-7">
+<strong className="mr-2">
+{r.username}
+</strong>
+</div>
 
-                            <h2 className="text-xl font-black mb-5">
-                                🧾 رسیدهای پرداخت
-                            </h2>
+<div>
+<span className="text-slate-400">
+تاریخ:
+</span>
 
-                            {state.orders.length === 0 ? (
+<strong className="mr-2">
+{r.createdAt}
+</strong>
+</div>
 
-                                <p className="text-center text-slate-400 py-8">
-                                    هنوز سفارشی ثبت نشده است.
-                                </p>
+</div>
 
-                            ) : (
+<div className="mt-4 bg-white border rounded-xl p-4">
 
-                                <div className="space-y-5">
+<p className="text-xs text-slate-500 mb-2">
+کد تأیید برای ارسال به کاربر:
+</p>
 
-                                    {state.orders.map(
-                                        order => (
+<div className="flex items-center gap-3">
 
-                                            <div
-                                                key={order.id}
-                                                className="border rounded-2xl overflow-hidden"
-                                            >
+<div className="flex-1 text-center bg-slate-900 text-white rounded-xl py-3 text-2xl font-black tracking-[.3em]">
+{r.code}
+</div>
 
-                                                <div className="bg-slate-50 p-5">
+<button
+onClick={() => copyOTP(r.code)}
+className="bg-indigo-600 text-white px-4 py-3 rounded-xl font-bold text-sm"
+>
+📋 کپی کد
+</button>
 
-                                                    <div className="grid md:grid-cols-2 gap-4 text-sm">
+</div>
 
-                                                        <div>
-                                                            👤 کاربر:
-                                                            <strong className="mr-2">
-                                                                {order.userName}
-                                                            </strong>
-                                                        </div>
+</div>
 
-                                                        <div>
-                                                            📱 شماره:
-                                                            <strong className="mr-2">
-                                                                {order.phone}
-                                                            </strong>
-                                                        </div>
+<div className="mt-3">
 
-                                                        <div>
-                                                            📦 محصول:
-                                                            <strong className="mr-2">
-                                                                {order.title}
-                                                            </strong>
-                                                        </div>
+{r.status === "pending" ? (
 
-                                                        <div>
-                                                            💰 مبلغ:
-                                                            <strong className="mr-2 text-indigo-600">
-                                                                {Number(
-                                                                    order.price
-                                                                ).toLocaleString()}
-                                                                {" "}
-                                                                تومان
-                                                            </strong>
-                                                        </div>
+<span className="inline-block bg-amber-100 text-amber-700 px-3 py-1 rounded-xl text-xs font-bold">
+⏳ منتظر وارد کردن کد توسط کاربر
+</span>
 
-                                                        <div>
-                                                            🕐 تاریخ:
-                                                            <strong className="mr-2">
-                                                                {order.date}
-                                                            </strong>
-                                                        </div>
+) : (
 
-                                                        <div>
-                                                            وضعیت:
-                                                            <strong className="mr-2">
-                                                                {order.status}
-                                                            </strong>
-                                                        </div>
+<span className="inline-block bg-emerald-100 text-emerald-700 px-3 py-1 rounded-xl text-xs font-bold">
+✅ ثبت‌نام انجام شد
+</span>
 
-                                                    </div>
+)}
 
-                                                </div>
+</div>
 
-                                                <div className="p-5">
+</div>
 
-                                                    {order.receiptData && (
+))}
 
-                                                        <img
-                                                            src={order.receiptData}
-                                                            alt="رسید"
-                                                            className="max-w-full md:max-w-md max-h-[500px] object-contain mx-auto rounded-xl border"
-                                                        />
+</div>
 
-                                                    )}
+)}
 
-                                                    {order.status ===
-                                                    "در انتظار بررسی" && (
+</div>
 
-                                                        <div className="grid grid-cols-2 gap-3 mt-5">
+{/* =====================================================
+    ORDERS
+===================================================== */}
 
-                                                            <button
-                                                                onClick={() =>
-                                                                    approveOrder(
-                                                                        order.id
-                                                                    )
-                                                                }
-                                                                className="bg-emerald-600 text-white py-3 rounded-xl font-bold"
-                                                            >
-                                                                ✅ تأیید
-                                                            </button>
+<div className="bg-white p-6 rounded-2xl border shadow-sm mb-6">
 
-                                                            <button
-                                                                onClick={() =>
-                                                                    rejectOrder(
-                                                                        order.id
-                                                                    )
-                                                                }
-                                                                className="bg-rose-600 text-white py-3 rounded-xl font-bold"
-                                                            >
-                                                                ❌ رد
-                                                            </button>
+<div className="flex justify-between items-center mb-5">
 
-                                                        </div>
+<h3 className="font-black text-lg">
+🧾 رسیدهای پرداخت
+</h3>
 
-                                                    )}
+<span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-xl text-xs font-bold">
+{
+state.orders.filter(
+o =>
+o.status ===
+"در انتظار بررسی"
+).length
+}
+ در انتظار بررسی
+</span>
 
-                                                </div>
+</div>
 
-                                            </div>
+{state.orders.length === 0 ? (
 
-                                        )
-                                    )}
+<p className="text-slate-400 text-center py-8">
+هنوز سفارشی ثبت نشده است.
+</p>
 
-                                </div>
+) : (
 
-                            )}
+<div className="space-y-5">
 
-                        </div>
+{state.orders.map(order => (
 
-                        {/* =================================================
-                           USERS
-                        ================================================= */}
+<div
+key={order.id}
+className="border rounded-2xl overflow-hidden"
+>
 
-                        <div className="bg-white border rounded-3xl p-6 shadow-sm mb-7">
+<div className="p-4 bg-slate-50">
 
-                            <h2 className="text-xl font-black mb-4">
-                                👥 کاربران ثبت‌شده
-                            </h2>
+<div className="grid md:grid-cols-2 gap-3 text-sm">
 
-                            <input
-                                value={searchTerm}
-                                onChange={e =>
-                                    setSearchTerm(
-                                        e.target.value
-                                    )
-                                }
-                                placeholder="جستجو..."
-                                className="w-full p-3 border rounded-xl mb-5"
-                            />
+<div>
+<span className="text-slate-400">
+کاربر:
+</span>
 
-                            {state.users.length === 0 ? (
+<strong className="mr-2">
+{order.userName}
+</strong>
+</div>
 
-                                <p className="text-center text-slate-400 py-8">
-                                    هنوز کاربری ثبت نشده است.
-                                </p>
+<div>
+<span className="text-slate-400">
+شماره:
+</span>
 
-                            ) : (
+<strong className="mr-2">
+{order.phone}
+</strong>
+</div>
 
-                                <div className="overflow-x-auto">
+<div>
+<span className="text-slate-400">
+نام کاربری:
+</span>
 
-                                    <table className="w-full text-sm">
+<strong className="mr-2">
+{order.username}
+</strong>
+</div>
 
-                                        <thead className="bg-slate-50">
+<div>
+<span className="text-slate-400">
+محصول:
+</span>
 
-                                            <tr>
+<strong className="mr-2">
+{order.title}
+</strong>
+</div>
 
-                                                <th className="p-3">
-                                                    نام
-                                                </th>
+<div>
+<span className="text-slate-400">
+مبلغ:
+</span>
 
-                                                <th className="p-3">
-                                                    نام کاربری
-                                                </th>
+<strong className="mr-2 text-indigo-600">
+{Number(
+order.price
+).toLocaleString()}
+ تومان
+</strong>
+</div>
 
-                                                <th className="p-3">
-                                                    شماره
-                                                </th>
+<div>
+<span className="text-slate-400">
+تاریخ:
+</span>
 
-                                                <th className="p-3">
-                                                    تاریخ
-                                                </th>
+<strong className="mr-2">
+{order.date}
+</strong>
+</div>
 
-                                            </tr>
+</div>
 
-                                        </thead>
+</div>
 
-                                        <tbody>
+<div className="p-4">
 
-                                            {state.users
-                                                .filter(
-                                                    user =>
-                                                        user.name
-                                                            .toLowerCase()
-                                                            .includes(
-                                                                searchTerm.toLowerCase()
-                                                            ) ||
-                                                        user.phone
-                                                            .includes(
-                                                                searchTerm
-                                                            ) ||
-                                                        user.username
-                                                            .toLowerCase()
-                                                            .includes(
-                                                                searchTerm.toLowerCase()
-                                                            )
-                                                )
-                                                .map(
-                                                    user => (
+<p className="font-bold text-sm mb-3">
+🖼️ رسید پرداخت:
+</p>
 
-                                                        <tr
-                                                            key={
-                                                                user.id
-                                                            }
-                                                            className="border-t"
-                                                        >
+{order.receiptData ? (
 
-                                                            <td className="p-3 font-bold">
-                                                                {
-                                                                    user.name
-                                                                }
-                                                            </td>
+<img
+src={order.receiptData}
+alt="رسید پرداخت"
+className="max-w-full md:max-w-md max-h-[500px] object-contain rounded-xl border mx-auto"
+/>
 
-                                                            <td className="p-3">
-                                                                {
-                                                                    user.username
-                                                                }
-                                                            </td>
+) : (
 
-                                                            <td className="p-3 font-bold">
-                                                                {
-                                                                    user.phone
-                                                                }
-                                                            </td>
+<p className="text-xs text-rose-500">
+رسید موجود نیست.
+</p>
 
-                                                            <td className="p-3 text-xs text-slate-500">
-                                                                {
-                                                                    user.createdAt
-                                                                }
-                                                            </td>
+)}
 
-                                                        </tr>
+{order.status === "در انتظار بررسی" && (
 
-                                                    )
-                                                )}
+<div className="grid grid-cols-2 gap-3 mt-5">
 
-                                        </tbody>
+<button
+onClick={() =>
+approveOrder(order.id)
+}
+className="bg-emerald-600 text-white py-3 rounded-xl font-bold"
+>
+✅ تأیید رسید
+</button>
 
-                                    </table>
+<button
+onClick={() =>
+rejectOrder(order.id)
+}
+className="bg-rose-600 text-white py-3 rounded-xl font-bold"
+>
+❌ رد رسید
+</button>
 
-                                </div>
+</div>
 
-                            )}
+)}
 
-                        </div>
+{order.status === "تأیید شده" && (
 
-                        {/* =================================================
-                           ADD SCHOOL PRODUCT
-                        ================================================= */}
+<div className="mt-4 bg-emerald-50 text-emerald-700 p-3 rounded-xl text-center text-sm font-bold">
+✅ رسید تأیید شده است.
+</div>
 
-                        <div className="bg-white border rounded-3xl p-6 shadow-sm mb-7">
+)}
 
-                            <h2 className="text-xl font-black mb-5">
-                                📚 افزودن محصول درسی
-                            </h2>
+{order.status === "رد شده" && (
 
-                            <form
-                                onSubmit={async e => {
+<div className="mt-4 bg-rose-50 text-rose-700 p-3 rounded-xl text-center text-sm font-bold">
+❌ رسید رد شده است.
+</div>
 
-                                    e.preventDefault();
+)}
 
-                                    const f =
-                                        new FormData(
-                                            e.target
-                                        );
+</div>
 
-                                    const file =
-                                        e.target.querySelector(
-                                            'input[type="file"]'
-                                        ).files[0];
+</div>
 
-                                    const uploaded =
-                                        await handleFileUpload(
-                                            file
-                                        );
+))}
 
-                                    const product = {
+</div>
 
-                                        id:
-                                            "S-" +
-                                            Date.now(),
+)}
 
-                                        title:
-                                            f.get(
-                                                "title"
-                                            ),
+</div>
 
-                                        grade:
-                                            f.get(
-                                                "grade"
-                                            ),
+{/* =====================================================
+    USERS
+===================================================== */}
 
-                                        subject:
-                                            f.get(
-                                                "subject"
-                                            ),
+<div className="bg-white p-6 rounded-2xl border mb-6">
 
-                                        price:
-                                            Number(
-                                                f.get(
-                                                    "price"
-                                                )
-                                            ),
+<h3 className="font-bold mb-4">
+👥 کاربران ثبت‌نام شده
+</h3>
 
-                                        desc:
-                                            f.get(
-                                                "desc"
-                                            ),
+<input
+placeholder="جستجو بر اساس نام، شماره یا نام کاربری..."
+value={searchTerm}
+onChange={e =>
+setSearchTerm(e.target.value)
+}
+className="p-3 border rounded-xl mb-4 text-xs w-full"
+/>
 
-                                        fileName:
-                                            uploaded.name,
+<div className="overflow-x-auto">
 
-                                        fileData:
-                                            uploaded.data
+<table className="w-full text-right text-xs">
 
-                                    };
+<thead className="bg-slate-50">
 
-                                    setState(
-                                        prev => ({
+<tr>
 
-                                            ...prev,
+<th className="p-3">
+نام
+</th>
 
-                                            schoolPacks: [
-                                                product,
-                                                ...prev.schoolPacks
-                                            ]
+<th className="p-3">
+نام کاربری
+</th>
 
-                                        })
-                                    );
+<th className="p-3">
+شماره
+</th>
 
-                                    e.target.reset();
+<th className="p-3">
+تعداد سفارش
+</th>
 
-                                    showToast(
-                                        "✅ محصول درسی اضافه شد."
-                                    );
+</tr>
 
-                                }}
-                                className="grid md:grid-cols-2 gap-3"
-                            >
+</thead>
 
-                                <input
-                                    name="title"
-                                    required
-                                    placeholder="عنوان محصول"
-                                    className="p-3 border rounded-xl"
-                                />
+<tbody>
 
-                                <input
-                                    name="subject"
-                                    required
-                                    placeholder="نام درس"
-                                    className="p-3 border rounded-xl"
-                                />
+{state.users
+.filter(
+u =>
+u.name.includes(searchTerm) ||
+u.phone.includes(searchTerm) ||
+u.username.includes(searchTerm)
+)
+.map(u => (
 
-                                <input
-                                    name="price"
-                                    required
-                                    type="number"
-                                    placeholder="قیمت به تومان"
-                                    className="p-3 border rounded-xl"
-                                />
+<tr
+key={u.id}
+className="border-t"
+>
 
-                                <select
-                                    name="grade"
-                                    className="p-3 border rounded-xl"
-                                >
+<td className="p-3">
+{u.name}
+</td>
 
-                                    <option>
-                                        پایه چهارم
-                                    </option>
+<td className="p-3">
+{u.username}
+</td>
 
-                                    <option>
-                                        پایه پنجم
-                                    </option>
+<td className="p-3 font-bold">
+{u.phone}
+</td>
 
-                                    <option>
-                                        پایه ششم
-                                    </option>
+<td className="p-3">
+{u.orderCount || 0}
+</td>
 
-                                    <option>
-                                        پایه هفتم
-                                    </option>
+</tr>
 
-                                    <option>
-                                        پایه هشتم
-                                    </option>
+))}
 
-                                    <option>
-                                        پایه نهم
-                                    </option>
+</tbody>
 
-                                </select>
+</table>
 
-                                <input
-                                    name="desc"
-                                    required
-                                    placeholder="توضیحات"
-                                    className="p-3 border rounded-xl md:col-span-2"
-                                />
+</div>
 
-                                <input
-                                    type="file"
-                                    required
-                                    className="p-3 border rounded-xl md:col-span-2"
-                                />
+</div>
 
-                                <button
-                                    type="submit"
-                                    className="bg-emerald-600 text-white py-3 rounded-xl font-bold md:col-span-2"
-                                >
-                                    ➕ افزودن محصول
-                                </button>
+{/* =====================================================
+    ADD SCHOOL PRODUCT
+===================================================== */}
 
-                            </form>
+<div className="bg-white p-6 rounded-2xl border mb-6">
 
-                        </div>
+<h3 className="font-bold mb-4">
+📚 افزودن محصول درسی
+</h3>
 
-                        {/* =================================================
-                           ADD AI PRODUCT
-                        ================================================= */}
+<form
+onSubmit={async e => {
 
-                        <div className="bg-white border rounded-3xl p-6 shadow-sm">
+e.preventDefault();
 
-                            <h2 className="text-xl font-black mb-5">
-                                🤖 افزودن محصول AI
-                            </h2>
+const f =
+new FormData(e.target);
 
-                            <form
-                                onSubmit={async e => {
+const file =
+e.target.querySelector(
+'input[type="file"]'
+).files[0];
 
-                                    e.preventDefault();
+const uploaded =
+await handleFileUpload(file);
 
-                                    const f =
-                                        new FormData(
-                                            e.target
-                                        );
+const product = {
 
-                                    const file =
-                                        e.target.querySelector(
-                                            'input[type="file"]'
-                                        ).files[0];
+id:"s"+Date.now(),
 
-                                    const uploaded =
-                                        await handleFileUpload(
-                                            file
-                                        );
+title:f.get("title"),
 
-                                    const product = {
+grade:f.get("grade"),
 
-                                        id:
-                                            "AI-" +
-                                            Date.now(),
+subject:f.get("subject"),
 
-                                        title:
-                                            f.get(
-                                                "title"
-                                            ),
+price:
+parseInt(f.get("price")),
 
-                                        category:
-                                            f.get(
-                                                "category"
-                                            ),
+desc:f.get("desc"),
 
-                                        price:
-                                            Number(
-                                                f.get(
-                                                    "price"
-                                                )
-                                            ),
+fileName:
+uploaded.name,
 
-                                        desc:
-                                            f.get(
-                                                "desc"
-                                            ),
+fileData:
+uploaded.data
 
-                                        fileName:
-                                            uploaded.name,
+};
 
-                                        fileData:
-                                            uploaded.data
+setState(prev => ({
 
-                                    };
+...prev,
 
-                                    setState(
-                                        prev => ({
+schoolPacks:[
+product,
+...prev.schoolPacks
+]
 
-                                            ...prev,
+}));
 
-                                            aiPacks: [
-                                                product,
-                                                ...prev.aiPacks
-                                            ]
+e.target.reset();
 
-                                        })
-                                    );
+showToast(
+"✅ محصول درسی اضافه شد."
+);
 
-                                    e.target.reset();
+}}
+className="grid grid-cols-2 gap-3"
+>
 
-                                    showToast(
-                                        "✅ محصول AI اضافه شد."
-                                    );
+<input
+name="title"
+required
+placeholder="عنوان محصول"
+className="p-3 border rounded-xl text-sm"
+/>
 
-                                }}
-                                className="grid md:grid-cols-2 gap-3"
-                            >
+<input
+name="subject"
+required
+placeholder="نام درس"
+className="p-3 border rounded-xl text-sm"
+/>
 
-                                <input
-                                    name="title"
-                                    required
-                                    placeholder="عنوان محصول"
-                                    className="p-3 border rounded-xl"
-                                />
+<input
+name="price"
+type="number"
+required
+placeholder="قیمت به تومان"
+className="p-3 border rounded-xl text-sm"
+/>
 
-                                <input
-                                    name="price"
-                                    required
-                                    type="number"
-                                    placeholder="قیمت"
-                                    className="p-3 border rounded-xl"
-                                />
+<select
+name="grade"
+className="p-3 border rounded-xl text-sm"
+>
 
-                                <select
-                                    name="category"
-                                    className="p-3 border rounded-xl md:col-span-2"
-                                >
+<option>پایه چهارم</option>
+<option>پایه پنجم</option>
+<option>پایه ششم</option>
+<option>پایه هفتم</option>
+<option>پایه هشتم</option>
+<option>پایه نهم</option>
 
-                                    <option>
-                                        پرامپت
-                                    </option>
+</select>
 
-                                    <option>
-                                        دوره AI
-                                    </option>
+<input
+name="desc"
+required
+placeholder="توضیحات"
+className="p-3 border rounded-xl text-sm col-span-2"
+/>
 
-                                    <option>
-                                        آموزش InShot
-                                    </option>
+<input
+type="file"
+required
+className="p-3 border rounded-xl text-xs col-span-2"
+/>
 
-                                </select>
+<button
+type="submit"
+className="col-span-2 bg-emerald-600 text-white py-3 rounded-xl font-bold"
+>
+➕ افزودن محصول
+</button>
 
-                                <input
-                                    name="desc"
-                                    required
-                                    placeholder="توضیحات"
-                                    className="p-3 border rounded-xl md:col-span-2"
-                                />
+</form>
 
-                                <input
-                                    type="file"
-                                    required
-                                    className="p-3 border rounded-xl md:col-span-2"
-                                />
+</div>
 
-                                <button
-                                    type="submit"
-                                    className="bg-purple-600 text-white py-3 rounded-xl font-bold md:col-span-2"
-                                >
-                                    ➕ افزودن محصول AI
-                                </button>
+{/* =====================================================
+    ADD AI PRODUCT
+===================================================== */}
 
-                            </form>
+<div className="bg-white p-6 rounded-2xl border mb-6">
 
-                        </div>
+<h3 className="font-bold mb-4">
+🤖 افزودن محصول AI
+</h3>
 
-                    </div>
+<form
+onSubmit={async e => {
 
-                )}
+e.preventDefault();
 
-                {/* RULES */}
+const f =
+new FormData(e.target);
 
-                {view === "rules" && (
+const file =
+e.target.querySelector(
+'input[type="file"]'
+).files[0];
 
-                    <div className="max-w-4xl mx-auto my-10 bg-white border rounded-3xl p-8 leading-8">
+const uploaded =
+await handleFileUpload(file);
 
-                        <h1 className="text-2xl font-black border-b pb-4 mb-5">
-                            قوانین و مقررات
-                        </h1>
+const product = {
 
-                        <p>
-                            ۱. تمام محتواهای آکادمی متعلق به آکادمی هوش برتر است.
-                        </p>
+id:"a"+Date.now(),
 
-                        <p>
-                            ۲. پس از تأیید رسید، دانلود محصول برای کاربر فعال می‌شود.
-                        </p>
+title:f.get("title"),
 
-                        <p>
-                            ۳. پرداخت به صورت کارت‌به‌کارت انجام می‌شود.
-                        </p>
+category:f.get("category"),
 
-                    </div>
+price:
+parseInt(f.get("price")),
 
-                )}
+desc:f.get("desc"),
 
-            </div>
+fileName:
+uploaded.name,
 
-            {/* =========================================================
-               FOOTER
-            ========================================================= */}
+fileData:
+uploaded.data
 
-            <footer className="bg-slate-900 text-slate-300 mt-16">
+};
 
-                <div className="max-w-7xl mx-auto px-4 py-10 grid md:grid-cols-3 gap-8">
+setState(prev => ({
 
-                    <div>
+...prev,
 
-                        <h3 className="text-white font-black text-lg">
-                            آکادمی هوش برتر
-                        </h3>
+aiPacks:[
+product,
+...prev.aiPacks
+]
 
-                        <p className="text-xs text-slate-400 mt-3 leading-6">
-                            مرکز فروش فایل‌های آموزشی و محصولات هوش مصنوعی.
-                        </p>
+}));
 
-                    </div>
+e.target.reset();
 
-                    <div>
+showToast(
+"✅ محصول AI اضافه شد."
+);
 
-                        <h4 className="text-white font-bold mb-4">
-                            دسترسی سریع
-                        </h4>
+}}
+className="grid grid-cols-2 gap-3"
+>
 
-                        <button
-                            onClick={() =>
-                                setView("school")
-                            }
-                            className="block text-sm mb-2"
-                        >
-                            📚 درس و مدرسه
-                        </button>
+<input
+name="title"
+required
+placeholder="عنوان محصول"
+className="p-3 border rounded-xl text-sm"
+/>
 
-                        <button
-                            onClick={() =>
-                                setView("ai")
-                            }
-                            className="block text-sm mb-2"
-                        >
-                            🤖 دنیای AI
-                        </button>
+<input
+name="price"
+type="number"
+required
+placeholder="قیمت به تومان"
+className="p-3 border rounded-xl text-sm"
+/>
 
-                        <button
-                            onClick={() =>
-                                setView("rules")
-                            }
-                            className="block text-sm"
-                        >
-                            قوانین و مقررات
-                        </button>
+<select
+name="category"
+className="p-3 border rounded-xl text-sm col-span-2"
+>
 
-                    </div>
+<option>پرامپت</option>
+<option>دوره AI</option>
+<option>آموزش InShot</option>
 
-                    <div>
+</select>
 
-                        <div className="bg-slate-800 rounded-2xl p-5 text-center">
+<input
+name="desc"
+required
+placeholder="توضیحات محصول"
+className="p-3 border rounded-xl text-sm col-span-2"
+/>
 
-                            <div className="text-3xl">
-                                💳
-                            </div>
+<input
+type="file"
+required
+className="p-3 border rounded-xl text-xs col-span-2"
+/>
 
-                            <p className="text-white font-bold mt-2">
-                                پرداخت کارت‌به‌کارت
-                            </p>
+<button
+type="submit"
+className="col-span-2 bg-purple-600 text-white py-3 rounded-xl font-bold"
+>
+➕ افزودن محصول
+</button>
 
-                            <p className="text-xs text-slate-400 mt-2">
-                                شماره کارت فقط هنگام خرید و پرداخت نمایش داده می‌شود.
-                            </p>
+</form>
 
-                        </div>
+</div>
 
-                    </div>
+</div>
 
-                </div>
+)}
 
-                <div className="border-t border-slate-800 text-center py-4 text-xs text-slate-500">
+{/* =====================================================
+    RULES
+===================================================== */}
 
-                    تمامی حقوق مادی و معنوی این وب‌سایت متعلق به آکادمی هوش برتر می‌باشد.
+{view === "rules" && (
 
-                </div>
+<div className="max-w-4xl mx-auto p-8 bg-white rounded-3xl border shadow-sm my-8 text-sm leading-relaxed space-y-5">
 
-            </footer>
+<h1 className="text-xl font-bold border-b pb-3">
+قوانین و مقررات آکادمی هوش برتر
+</h1>
 
-            {/* TOAST */}
+<p>
+<strong>۱. شرایط استفاده:</strong>
+تمام محتواهای ارائه‌شده متعلق به آکادمی هوش برتر هستند.
+</p>
 
-            {toast && (
+<p>
+<strong>۲. تحویل محصول:</strong>
+پس از تأیید رسید توسط مدیر، فایل خریداری‌شده در پنل کاربری فعال می‌شود.
+</p>
 
-                <Toast
-                    msg={toast.msg}
-                    type={toast.type}
-                    onClose={() =>
-                        setToast(null)
-                    }
-                />
+<p>
+<strong>۳. پرداخت:</strong>
+پرداخت به صورت کارت‌به‌کارت انجام می‌شود و رسید باید توسط کاربر ارسال شود.
+</p>
 
-            )}
+<p>
+<strong>۴. مسئولیت اطلاعات:</strong>
+کاربر موظف است اطلاعات صحیح هنگام ثبت‌نام وارد کند.
+</p>
 
-        </div>
-    );
+<p>
+<strong>۵. استفاده از فایل‌ها:</strong>
+فایل‌های خریداری‌شده فقط برای استفاده شخصی خریدار هستند و انتشار یا فروش مجدد آن‌ها مجاز نیست.
+</p>
+
+</div>
+
+)}
+
+</div>
+
+{/* =====================================================
+    FOOTER
+===================================================== */}
+
+<footer className="bg-slate-900 text-slate-300 mt-16">
+
+<div className="max-w-7xl mx-auto px-4 py-10 grid md:grid-cols-2 gap-8">
+
+<div>
+
+<h3 className="text-white font-bold mb-3">
+آکادمی هوش برتر
+</h3>
+
+<p className="text-xs text-slate-400 leading-relaxed">
+مرکز فروش فایل‌های آموزشی و محصولات هوش مصنوعی.
+</p>
+
+</div>
+
+<div>
+
+<h4 className="text-white font-bold mb-3">
+دسترسی سریع
+</h4>
+
+<div className="space-y-2 text-xs">
+
+<button
+onClick={() => setView("school")}
+className="block hover:text-white"
+>
+📚 درس و مدرسه
+</button>
+
+<button
+onClick={() => setView("ai")}
+className="block hover:text-white"
+>
+🤖 دنیای AI
+</button>
+
+<button
+onClick={() => setView("rules")}
+className="block hover:text-white"
+>
+قوانین و مقررات
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div className="border-t border-slate-800 text-center py-4 text-[11px] text-slate-500">
+
+تمامی حقوق مادی و معنوی این وب‌سایت متعلق به آکادمی هوش برتر می‌باشد.
+
+</div>
+
+</footer>
+
+{/* =====================================================
+    TOAST
+===================================================== */}
+
+{toast && (
+
+<Toast
+msg={toast.msg}
+type={toast.type}
+onClose={() => setToast(null)}
+/>
+
+)}
+
+</div>
+
+);
+
 }
 
 /* =========================================================
-   اجرای React
+   اجرای برنامه
 ========================================================= */
 
 ReactDOM
-    .createRoot(
-        document.getElementById("root")
-    )
-    .render(
-        <App />
-    );
+.createRoot(
+document.getElementById("root")
+)
+.render(
+<App />
+);
 
 </script>
 
