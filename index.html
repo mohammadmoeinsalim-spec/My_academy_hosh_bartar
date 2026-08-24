@@ -6,9 +6,34 @@
 
 <title>آکادمی هوش برتر</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                brand: {
+                    500: '#0284c7',
+                    600: '#0284c7',
+                    700: '#0369a1'
+                },
+                ai: {
+                    500: '#8b5cf6',
+                    600: '#7c3aed'
+                },
+                school: {
+                    500: '#10b981',
+                    600: '#059669'
+                }
+            },
+            fontFamily: {
+                sans: ['Vazirmatn', 'Tahoma', 'sans-serif']
+            }
+        }
+    }
+}
+</script>
 
 <link
 href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
@@ -17,431 +42,1272 @@ rel="stylesheet"
 
 <style>
 
-*{
-    box-sizing:border-box;
+body {
+    font-family: Vazirmatn, Tahoma, sans-serif;
 }
 
-body{
-    margin:0;
-    font-family:Vazirmatn,Tahoma,sans-serif;
-    background:#f8fafc;
-    color:#0f172a;
+* {
+    box-sizing: border-box;
 }
 
-button{
-    transition:.2s;
+button {
+    transition: .2s;
 }
 
-button:hover{
-    transform:translateY(-1px);
+button:hover {
+    transform: translateY(-1px);
 }
 
-.card{
-    background:white;
-    border:1px solid #e2e8f0;
-    border-radius:22px;
-    box-shadow:0 8px 30px rgba(15,23,42,.06);
+.glass {
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(12px);
 }
 
-.glass{
-    background:rgba(255,255,255,.94);
-    backdrop-filter:blur(12px);
-}
-
-.hidden-page{
+.no-scrollbar::-webkit-scrollbar {
     display:none;
 }
 
-.input{
-    width:100%;
-    padding:13px 15px;
-    border:1px solid #cbd5e1;
-    border-radius:13px;
-    outline:none;
-    background:white;
+.no-scrollbar {
+    scrollbar-width:none;
 }
 
-.input:focus{
-    border-color:#6366f1;
-    box-shadow:0 0 0 3px rgba(99,102,241,.1);
+.card-hover {
+    transition:.2s;
 }
 
-.btn{
-    border:0;
-    cursor:pointer;
-    border-radius:13px;
-    padding:12px 18px;
-    font-weight:800;
-}
-
-.primary{
-    background:#4f46e5;
-    color:white;
-}
-
-.green{
-    background:#059669;
-    color:white;
-}
-
-.purple{
-    background:#7c3aed;
-    color:white;
-}
-
-.red{
-    background:#dc2626;
-    color:white;
-}
-
-.gray{
-    background:#e2e8f0;
-    color:#0f172a;
-}
-
-.orange{
-    background:#f59e0b;
-    color:white;
-}
-
-.toast{
-    position:fixed;
-    bottom:20px;
-    left:20px;
-    z-index:9999;
-    color:white;
-    padding:14px 18px;
-    border-radius:14px;
-    box-shadow:0 10px 30px rgba(0,0,0,.2);
-    font-weight:bold;
+.card-hover:hover {
+    transform:translateY(-4px);
+    box-shadow:0 15px 35px rgba(0,0,0,.08);
 }
 
 </style>
 </head>
 
-<body>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
 
-<header class="sticky top-0 z-50 glass border-b">
+<div id="root"></div>
 
-<div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+<script>
+
+const ADMIN_USERNAME = "محمد معين سلیم صاحب اینجا هست";
+
+/*
+    رمز مدیر را اینجا تعیین کن.
+    این رمز فقط برای نسخه نمایشی فرانت‌اند است.
+*/
+const ADMIN_PASSWORD = "M9!vR2#qL7@xP4$z";
+
+/*
+    شماره کارت فقط در صفحه پرداخت نمایش داده می‌شود.
+*/
+const CARD_NUMBER = "6219861852084200";
+const CARD_DISPLAY = "6219 8618 5208 4200";
+
+const STORAGE_KEY = "academy_hosh_bartar_v40";
+
+const DEFAULT_STATE = {
+    currentUser: null,
+    users: [],
+    otpRequests: [],
+    schoolPacks: [],
+    aiPacks: [],
+    orders: [],
+    messages: [],
+    reviews: []
+};
+
+function loadState() {
+
+    try {
+
+        const data = localStorage.getItem(STORAGE_KEY);
+
+        if (data) {
+
+            const parsed = JSON.parse(data);
+
+            return {
+                ...DEFAULT_STATE,
+                ...parsed
+            };
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
+
+    return {
+        ...DEFAULT_STATE
+    };
+}
+
+let state = loadState();
+
+let view = "welcome";
+let toast = null;
+let pendingSignup = null;
+let selectedProduct = null;
+let searchTerm = "";
+let schoolGradeFilter = "همه";
+let aiCategoryFilter = "همه";
+
+function saveState() {
+
+    try {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(state)
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
+}
+
+function showToast(message, type = "success") {
+
+    toast = {
+        message,
+        type
+    };
+
+    render();
+
+    setTimeout(() => {
+
+        toast = null;
+        render();
+
+    }, 3500);
+}
+
+function escapeHTML(value) {
+
+    if (value === null || value === undefined) {
+        return "";
+    }
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function copyText(text, successMessage) {
+
+    if (navigator.clipboard) {
+
+        navigator.clipboard.writeText(text)
+            .then(() => {
+                showToast(successMessage || "کپی شد");
+            })
+            .catch(() => {
+                fallbackCopy(text, successMessage);
+            });
+
+    } else {
+
+        fallbackCopy(text, successMessage);
+
+    }
+}
+
+function fallbackCopy(text, successMessage) {
+
+    const input = document.createElement("input");
+
+    input.value = text;
+
+    document.body.appendChild(input);
+
+    input.select();
+
+    document.execCommand("copy");
+
+    input.remove();
+
+    showToast(successMessage || "کپی شد");
+
+}
+
+function formatPrice(price) {
+
+    return Number(price || 0).toLocaleString("fa-IR");
+
+}
+
+function generateOTP() {
+
+    return Math.floor(
+        100000 + Math.random() * 900000
+    ).toString();
+
+}
+
+function makeId(prefix) {
+
+    return prefix + Date.now() + Math.floor(Math.random() * 1000);
+
+}
+
+function fileToDataURL(file) {
+
+    return new Promise((resolve, reject) => {
+
+        if (!file) {
+
+            resolve({
+                name: "",
+                data: ""
+            });
+
+            return;
+
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+
+            resolve({
+                name: file.name,
+                data: reader.result
+            });
+
+        };
+
+        reader.onerror = reject;
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
+
+function logout() {
+
+    state.currentUser = null;
+
+    saveState();
+
+    view = "welcome";
+
+    selectedProduct = null;
+
+    render();
+
+    showToast("از حساب خارج شدید");
+
+}
+
+function go(target) {
+
+    view = target;
+
+    render();
+
+}
+
+/* =====================================================
+   SIGN UP
+===================================================== */
+
+function submitSignup(form) {
+
+    const formData = new FormData(form);
+
+    const name =
+        String(formData.get("name") || "").trim();
+
+    const phone =
+        String(formData.get("phone") || "").trim();
+
+    const username =
+        String(formData.get("username") || "").trim();
+
+    const password =
+        String(formData.get("password") || "");
+
+    const confirmPassword =
+        String(formData.get("confirmPassword") || "");
+
+    if (!name || !phone || !username || !password) {
+
+        showToast(
+            "لطفاً همه اطلاعات را وارد کنید.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if (password !== confirmPassword) {
+
+        showToast(
+            "رمز عبور و تکرار آن یکسان نیست.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if (state.users.some(
+        user => user.phone === phone
+    )) {
+
+        showToast(
+            "این شماره قبلاً ثبت شده است.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if (state.users.some(
+        user => user.username === username
+    )) {
+
+        showToast(
+            "این نام کاربری قبلاً استفاده شده است.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const code = generateOTP();
+
+    const request = {
+
+        id: makeId("OTP-"),
+
+        name,
+
+        phone,
+
+        username,
+
+        code,
+
+        status: "pending",
+
+        createdAt:
+            new Date().toLocaleString("fa-IR")
+
+    };
+
+    state.otpRequests.unshift(request);
+
+    pendingSignup = {
+
+        name,
+
+        phone,
+
+        username,
+
+        password,
+
+        code,
+
+        requestId: request.id
+
+    };
+
+    saveState();
+
+    view = "otp";
+
+    render();
+
+    showToast(
+        "کد تأیید ساخته شد و در پنل مدیر قرار گرفت."
+    );
+
+}
+
+/* =====================================================
+   VERIFY OTP
+===================================================== */
+
+function verifyOTP(code) {
+
+    if (!pendingSignup) {
+
+        showToast(
+            "درخواست ثبت‌نام پیدا نشد.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if (String(code).trim() !== pendingSignup.code) {
+
+        showToast(
+            "کد وارد شده اشتباه است.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const newUser = {
+
+        id: makeId("USER-"),
+
+        name: pendingSignup.name,
+
+        phone: pendingSignup.phone,
+
+        username: pendingSignup.username,
+
+        password: pendingSignup.password,
+
+        createdAt:
+            new Date().toLocaleString("fa-IR"),
+
+        orderCount: 0
+
+    };
+
+    state.users.push(newUser);
+
+    state.otpRequests =
+        state.otpRequests.map(request => {
+
+            if (
+                request.id ===
+                pendingSignup.requestId
+            ) {
+
+                return {
+                    ...request,
+                    status: "confirmed"
+                };
+
+            }
+
+            return request;
+
+        });
+
+    state.currentUser = {
+
+        ...newUser,
+
+        role: "user"
+
+    };
+
+    pendingSignup = null;
+
+    saveState();
+
+    view = "welcome_user";
+
+    render();
+
+    showToast(
+        "ثبت‌نام با موفقیت تأیید شد."
+    );
+
+}
+
+/* =====================================================
+   LOGIN
+===================================================== */
+
+function login(username, password) {
+
+    username = String(username || "").trim();
+
+    password = String(password || "");
+
+    if (
+        username === ADMIN_USERNAME &&
+        password === ADMIN_PASSWORD
+    ) {
+
+        state.currentUser = {
+
+            username: ADMIN_USERNAME,
+
+            name: ADMIN_USERNAME,
+
+            role: "admin"
+
+        };
+
+        saveState();
+
+        view = "admin";
+
+        render();
+
+        showToast(
+            "👑 ورود مدیر با موفقیت انجام شد."
+        );
+
+        return;
+
+    }
+
+    const user = state.users.find(
+        item =>
+            item.username === username &&
+            item.password === password
+    );
+
+    if (!user) {
+
+        showToast(
+            "نام کاربری یا رمز عبور اشتباه است.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    state.currentUser = {
+
+        ...user,
+
+        role: "user"
+
+    };
+
+    saveState();
+
+    view = "user";
+
+    render();
+
+    showToast(
+        "خوش آمدید " + user.name
+    );
+
+}
+
+/* =====================================================
+   PAYMENT
+===================================================== */
+
+function startPayment(product) {
+
+    if (!state.currentUser) {
+
+        selectedProduct = product;
+
+        view = "login";
+
+        render();
+
+        showToast(
+            "برای خرید ابتدا وارد حساب شوید.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    selectedProduct = product;
+
+    view = "payment";
+
+    render();
+
+}
+
+async function submitPayment(form) {
+
+    if (!selectedProduct) {
+
+        showToast(
+            "محصول انتخاب نشده است.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const fileInput =
+        form.querySelector("input[type=file]");
+
+    const file =
+        fileInput ? fileInput.files[0] : null;
+
+    if (!file) {
+
+        showToast(
+            "لطفاً رسید پرداخت را انتخاب کنید.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const receipt =
+        await fileToDataURL(file);
+
+    const order = {
+
+        id: makeId("ORD-"),
+
+        userId:
+            state.currentUser.id,
+
+        username:
+            state.currentUser.username,
+
+        userName:
+            state.currentUser.name,
+
+        phone:
+            state.currentUser.phone,
+
+        productId:
+            selectedProduct.id,
+
+        title:
+            selectedProduct.title,
+
+        price:
+            selectedProduct.price,
+
+        fileName:
+            selectedProduct.fileName || "",
+
+        fileData:
+            selectedProduct.fileData || "",
+
+        receiptName:
+            receipt.name,
+
+        receiptData:
+            receipt.data,
+
+        status:
+            "در انتظار بررسی",
+
+        date:
+            new Date().toLocaleString("fa-IR")
+
+    };
+
+    state.orders.unshift(order);
+
+    const userIndex =
+        state.users.findIndex(
+            user =>
+                user.id ===
+                state.currentUser.id
+        );
+
+    if (userIndex >= 0) {
+
+        state.users[userIndex].orderCount =
+            (state.users[userIndex].orderCount || 0) + 1;
+
+    }
+
+    saveState();
+
+    selectedProduct = null;
+
+    view = "user";
+
+    render();
+
+    showToast(
+        "رسید برای مدیر ارسال شد."
+    );
+
+}
+
+/* =====================================================
+   ORDER MANAGEMENT
+===================================================== */
+
+function approveOrder(orderId) {
+
+    state.orders =
+        state.orders.map(order => {
+
+            if (order.id === orderId) {
+
+                return {
+                    ...order,
+                    status: "تأیید شده"
+                };
+
+            }
+
+            return order;
+
+        });
+
+    saveState();
+
+    render();
+
+    showToast(
+        "رسید تأیید شد و دانلود برای کاربر فعال شد."
+    );
+
+}
+
+function rejectOrder(orderId) {
+
+    state.orders =
+        state.orders.map(order => {
+
+            if (order.id === orderId) {
+
+                return {
+                    ...order,
+                    status: "رد شده"
+                };
+
+            }
+
+            return order;
+
+        });
+
+    saveState();
+
+    render();
+
+    showToast(
+        "رسید رد شد."
+    );
+
+}
+
+function downloadOrder(order) {
+
+    if (order.status !== "تأیید شده") {
+
+        showToast(
+            "دانلود هنوز تأیید نشده است.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if (!order.fileData) {
+
+        showToast(
+            "فایل محصول در سایت موجود نیست.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const link =
+        document.createElement("a");
+
+    link.href = order.fileData;
+
+    link.download =
+        order.fileName || "product";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+}
+
+/* =====================================================
+   ADD SCHOOL PRODUCT
+===================================================== */
+
+async function addSchoolProduct(form) {
+
+    const data =
+        new FormData(form);
+
+    const file =
+        form.querySelector("input[type=file]").files[0];
+
+    if (!file) {
+
+        showToast(
+            "فایل محصول را انتخاب کنید.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const uploaded =
+        await fileToDataURL(file);
+
+    const product = {
+
+        id: makeId("SCH-"),
+
+        title:
+            String(data.get("title") || "").trim(),
+
+        grade:
+            String(data.get("grade") || ""),
+
+        subject:
+            String(data.get("subject") || "").trim(),
+
+        price:
+            Number(data.get("price") || 0),
+
+        desc:
+            String(data.get("desc") || "").trim(),
+
+        fileName:
+            uploaded.name,
+
+        fileData:
+            uploaded.data
+
+    };
+
+    state.schoolPacks.unshift(product);
+
+    saveState();
+
+    form.reset();
+
+    render();
+
+    showToast(
+        "محصول درسی اضافه شد."
+    );
+
+}
+
+/* =====================================================
+   ADD AI PRODUCT
+===================================================== */
+
+async function addAIProduct(form) {
+
+    const data =
+        new FormData(form);
+
+    const file =
+        form.querySelector("input[type=file]").files[0];
+
+    if (!file) {
+
+        showToast(
+            "فایل محصول را انتخاب کنید.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const uploaded =
+        await fileToDataURL(file);
+
+    const product = {
+
+        id: makeId("AI-"),
+
+        title:
+            String(data.get("title") || "").trim(),
+
+        category:
+            String(data.get("category") || ""),
+
+        price:
+            Number(data.get("price") || 0),
+
+        desc:
+            String(data.get("desc") || "").trim(),
+
+        fileName:
+            uploaded.name,
+
+        fileData:
+            uploaded.data
+
+    };
+
+    state.aiPacks.unshift(product);
+
+    saveState();
+
+    form.reset();
+
+    render();
+
+    showToast(
+        "محصول AI اضافه شد."
+    );
+
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+function Header() {
+
+    const isAdmin =
+        state.currentUser?.role === "admin";
+
+    return `
+
+<header class="sticky top-0 z-50 glass border-b shadow-sm">
+
+<div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
 
 <button
-onclick="showPage('home')"
-class="font-black text-xl text-indigo-600"
+onclick="go('welcome')"
+class="text-xl font-black bg-gradient-to-r from-indigo-600 to-sky-500 bg-clip-text text-transparent whitespace-nowrap"
 >
 آکادمی هوش برتر
 </button>
 
-<div class="hidden md:flex gap-2">
+<nav class="hidden md:flex gap-1">
 
-<button onclick="showPage('school')" class="btn gray">
+<button
+onclick="go('school')"
+class="px-3 py-2 text-sm font-bold"
+>
 📚 درس و مدرسه
 </button>
 
-<button onclick="showPage('ai')" class="btn gray">
+<button
+onclick="go('ai')"
+class="px-3 py-2 text-sm font-bold"
+>
 🤖 دنیای AI
 </button>
 
-<button onclick="showPage('rules')" class="btn gray">
+<button
+onclick="go('rules')"
+class="px-3 py-2 text-sm font-bold"
+>
 قوانین و مقررات
 </button>
 
-</div>
+</nav>
 
-<div id="authButtons"></div>
+<div class="flex items-center gap-2">
+
+${
+state.currentUser
+
+? `
+
+${
+isAdmin
+
+? `
+
+<button
+onclick="go('admin')"
+class="bg-amber-100 text-amber-800 px-3 py-2 rounded-xl text-xs font-black"
+>
+🛡️ پنل مدیر
+</button>
+
+`
+
+: `
+
+<button
+onclick="go('user')"
+class="bg-indigo-600 text-white px-3 py-2 rounded-xl text-xs font-black"
+>
+👤 پنل کاربری
+</button>
+
+`
+}
+
+<button
+onclick="logout()"
+class="text-rose-600 px-2 py-2 text-xs font-bold"
+>
+خروج
+</button>
+
+`
+
+: `
+
+<button
+onclick="go('login')"
+class="px-2 py-2 text-sm font-bold"
+>
+ورود
+</button>
+
+<button
+onclick="go('signup')"
+class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold"
+>
+ثبت‌نام
+</button>
+
+`
+
+}
+
+</div>
 
 </div>
 
 </header>
 
+`;
 
-<main class="max-w-7xl mx-auto px-4 py-8">
+}
 
+/* =====================================================
+   WELCOME
+===================================================== */
 
-<!-- ================= HOME ================= -->
+function Welcome() {
 
-<section id="home">
+    return `
 
-<div class="text-center py-12">
+<section class="max-w-6xl mx-auto px-4 py-16">
 
-<div class="text-6xl mb-5">
-🎓
+<div class="text-center max-w-3xl mx-auto">
+
+<div class="inline-block bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full text-xs font-bold mb-5">
+آموزش + هوش مصنوعی
 </div>
 
-<h1 class="text-4xl font-black mb-4">
+<h1 class="text-4xl md:text-5xl font-black leading-tight mb-5">
 آکادمی هوش برتر
 </h1>
 
-<p class="text-slate-500 max-w-xl mx-auto mb-8">
+<p class="text-slate-500 leading-8">
 مرکز فروش فایل‌های آموزشی و محصولات هوش مصنوعی
 </p>
 
-<div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+</div>
+
+<div class="grid md:grid-cols-2 gap-6 mt-12">
 
 <div
-onclick="showPage('school')"
-class="card p-8 cursor-pointer text-right"
+onclick="go('school')"
+class="card-hover bg-white border rounded-3xl p-8 cursor-pointer shadow-sm"
 >
 
-<div class="text-4xl mb-4">📚</div>
+<div class="text-5xl mb-5">📚</div>
 
-<h2 class="text-2xl font-black mb-2">
+<h2 class="text-2xl font-black mb-3">
 درس و مدرسه
 </h2>
 
-<p class="text-slate-500">
+<p class="text-sm text-slate-500 leading-7">
 محصولات آموزشی پایه چهارم تا نهم
 </p>
 
+<button
+class="mt-6 bg-emerald-600 text-white px-5 py-3 rounded-xl font-bold"
+>
+مشاهده محصولات
+</button>
+
 </div>
 
-
 <div
-onclick="showPage('ai')"
-class="card p-8 cursor-pointer text-right"
+onclick="go('ai')"
+class="card-hover bg-white border rounded-3xl p-8 cursor-pointer shadow-sm"
 >
 
-<div class="text-4xl mb-4">🤖</div>
+<div class="text-5xl mb-5">🤖</div>
 
-<h2 class="text-2xl font-black mb-2">
+<h2 class="text-2xl font-black mb-3">
 دنیای AI
 </h2>
 
-<p class="text-slate-500">
-پرامپت‌ها و آموزش‌های هوش مصنوعی
+<p class="text-sm text-slate-500 leading-7">
+پرامپت‌ها، آموزش هوش مصنوعی و محصولات دیجیتال
 </p>
-
-</div>
-
-</div>
-
-</div>
-
-</section>
-
-
-<!-- ================= SCHOOL ================= -->
-
-<section id="school" class="hidden-page">
-
-<div class="bg-emerald-600 text-white rounded-3xl p-8 mb-6">
-
-<h1 class="text-3xl font-black">
-📚 درس و مدرسه
-</h1>
-
-<p class="mt-2 opacity-90">
-محصولات آموزشی پایه چهارم تا نهم
-</p>
-
-</div>
-
-
-<div class="flex gap-2 overflow-x-auto mb-6">
-
-<button class="btn gray" onclick="filterSchool('همه')">
-همه
-</button>
-
-<button class="btn gray" onclick="filterSchool('پایه چهارم')">
-پایه چهارم
-</button>
-
-<button class="btn gray" onclick="filterSchool('پایه پنجم')">
-پایه پنجم
-</button>
-
-<button class="btn gray" onclick="filterSchool('پایه ششم')">
-پایه ششم
-</button>
-
-<button class="btn gray" onclick="filterSchool('پایه هفتم')">
-پایه هفتم
-</button>
-
-<button class="btn gray" onclick="filterSchool('پایه هشتم')">
-پایه هشتم
-</button>
-
-<button class="btn gray" onclick="filterSchool('پایه نهم')">
-پایه نهم
-</button>
-
-</div>
-
-
-<div
-id="schoolProducts"
-class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"
-></div>
-
-</section>
-
-
-<!-- ================= AI ================= -->
-
-<section id="ai" class="hidden-page">
-
-<div class="bg-purple-600 text-white rounded-3xl p-8 mb-6">
-
-<h1 class="text-3xl font-black">
-🤖 دنیای AI
-</h1>
-
-<p class="mt-2">
-پرامپت و آموزش هوش مصنوعی
-</p>
-
-</div>
-
-<div
-id="aiProducts"
-class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"
-></div>
-
-</section>
-
-
-<!-- ================= LOGIN ================= -->
-
-<section id="login" class="hidden-page">
-
-<div class="max-w-md mx-auto card p-7">
-
-<h2 class="text-2xl font-black mb-6 text-center">
-ورود
-</h2>
-
-<form onsubmit="loginUser(event)" class="space-y-4">
-
-<input
-id="loginUsername"
-class="input"
-placeholder="نام کاربری"
-required
->
-
-<input
-id="loginPassword"
-type="password"
-class="input"
-placeholder="رمز عبور"
-required
->
-
-<button class="btn primary w-full">
-ورود
-</button>
-
-</form>
-
-<p class="text-center text-sm mt-5">
-حساب ندارید؟
 
 <button
-onclick="showPage('signup')"
-class="text-indigo-600 font-bold"
+class="mt-6 bg-purple-600 text-white px-5 py-3 rounded-xl font-bold"
 >
-ثبت‌نام
+مشاهده محصولات
 </button>
 
+</div>
+
+</div>
+
+</section>
+
+`;
+
+}
+
+/* =====================================================
+   SIGNUP PAGE
+===================================================== */
+
+function SignupPage() {
+
+    return `
+
+<section class="max-w-md mx-auto px-4 py-10">
+
+<div class="bg-white border rounded-3xl shadow-sm p-7">
+
+<div class="text-center mb-7">
+
+<div class="text-4xl mb-3">📝</div>
+
+<h1 class="text-2xl font-black">
+ثبت‌نام
+</h1>
+
+<p class="text-xs text-slate-500 mt-2">
+حساب خود را در آکادمی هوش برتر بسازید
+</p>
+
+</div>
+
+<form
+onsubmit="event.preventDefault(); submitSignup(this)"
+class="space-y-4"
+>
+
+<input
+name="name"
+required
+placeholder="نام و نام خانوادگی"
+class="w-full p-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-200"
+/>
+
+<input
+name="phone"
+required
+inputmode="tel"
+placeholder="شماره تماس"
+class="w-full p-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-200"
+/>
+
+<input
+name="username"
+required
+placeholder="نام کاربری"
+class="w-full p-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-200"
+/>
+
+<input
+name="password"
+required
+type="password"
+placeholder="رمز عبور"
+class="w-full p-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-200"
+/>
+
+<input
+name="confirmPassword"
+required
+type="password"
+placeholder="تکرار رمز عبور"
+class="w-full p-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-200"
+/>
+
+<button
+type="submit"
+class="w-full bg-indigo-600 text-white py-3 rounded-xl font-black"
+>
+ثبت‌نام و دریافت کد
+</button>
+
+</form>
+
+<p class="text-center text-xs text-slate-400 mt-5">
+پس از ثبت‌نام، کد تأیید در پنل مدیر قابل مشاهده خواهد بود.
 </p>
 
 </div>
 
 </section>
 
+`;
 
-<!-- ================= SIGNUP ================= -->
+}
 
-<section id="signup" class="hidden-page">
+/* =====================================================
+   OTP PAGE
+===================================================== */
 
-<div class="max-w-md mx-auto card p-7">
+function OTPPage() {
 
-<h2 class="text-2xl font-black mb-6 text-center">
-ثبت‌نام
-</h2>
+    return `
 
-<form onsubmit="signup(event)" class="space-y-4">
+<section class="max-w-md mx-auto px-4 py-12">
 
-<input
-id="signupName"
-class="input"
-placeholder="نام و نام خانوادگی"
-required
->
-
-<input
-id="signupPhone"
-class="input"
-placeholder="شماره تماس"
-required
->
-
-<input
-id="signupUsername"
-class="input"
-placeholder="نام کاربری"
-required
->
-
-<input
-id="signupPassword"
-type="password"
-class="input"
-placeholder="رمز عبور"
-required
->
-
-<input
-id="signupConfirm"
-type="password"
-class="input"
-placeholder="تکرار رمز عبور"
-required
->
-
-<button class="btn primary w-full">
-ساخت حساب و دریافت کد
-</button>
-
-</form>
-
-</div>
-
-</section>
-
-
-<!-- ================= OTP ================= -->
-
-<section id="otp" class="hidden-page">
-
-<div class="max-w-md mx-auto card p-7 text-center">
+<div class="bg-white border rounded-3xl shadow-sm p-7 text-center">
 
 <div class="text-5xl mb-4">
 📱
 </div>
 
-<h2 class="text-2xl font-black mb-3">
-تأیید شماره
-</h2>
+<h1 class="text-2xl font-black mb-3">
+تأیید شماره تماس
+</h1>
 
-<p class="text-sm text-slate-500 mb-6">
-کدی که مدیر برای شما ارسال کرده وارد کنید.
+<p class="text-xs text-slate-500 leading-7 mb-6">
+کدی که مدیر برای شما ارسال کرده است را وارد کنید.
 </p>
 
-<form onsubmit="verifyCode(event)" class="space-y-4">
-
-<input
-id="otpCode"
-class="input text-center text-2xl tracking-widest"
-maxlength="6"
-inputmode="numeric"
-placeholder="------"
-required
+<form
+onsubmit="
+event.preventDefault();
+verifyOTP(this.code.value);
+"
 >
 
-<button class="btn orange w-full">
+<input
+name="code"
+required
+maxlength="6"
+inputmode="numeric"
+placeholder="کد ۶ رقمی"
+class="w-full text-center text-2xl tracking-[.4em] font-black p-4 border rounded-xl"
+/>
+
+<button
+class="w-full bg-emerald-600 text-white py-3 rounded-xl font-black mt-4"
+>
 تأیید کد
 </button>
 
@@ -451,60 +1317,557 @@ required
 
 </section>
 
+`;
 
-<!-- ================= PAYMENT ================= -->
+}
 
-<section id="payment" class="hidden-page">
+/* =====================================================
+   LOGIN
+===================================================== */
 
-<div class="max-w-md mx-auto card p-7">
+function LoginPage() {
 
-<h2 class="text-2xl font-black mb-5">
-💳 پرداخت کارت‌به‌کارت
-</h2>
+    return `
 
-<div class="bg-slate-900 text-white rounded-2xl p-6 text-center mb-5">
+<section class="max-w-md mx-auto px-4 py-12">
 
-<p class="text-xs text-slate-400 mb-3">
-شماره کارت
+<div class="bg-white border rounded-3xl shadow-sm p-7">
+
+<div class="text-center mb-7">
+
+<div class="text-4xl mb-3">
+🔐
+</div>
+
+<h1 class="text-2xl font-black">
+ورود
+</h1>
+
+</div>
+
+<form
+onsubmit="
+event.preventDefault();
+login(
+this.username.value,
+this.password.value
+);
+"
+class="space-y-4"
+>
+
+<input
+name="username"
+required
+placeholder="نام کاربری"
+class="w-full p-3 border rounded-xl"
+/>
+
+<input
+name="password"
+required
+type="password"
+placeholder="رمز عبور"
+class="w-full p-3 border rounded-xl"
+/>
+
+<button
+class="w-full bg-indigo-600 text-white py-3 rounded-xl font-black"
+>
+ورود به حساب
+</button>
+
+</form>
+
+<div class="mt-6 bg-slate-50 rounded-xl p-4 text-xs text-slate-500 leading-6">
+
+اگر مدیر هستید، نام کاربری مدیر و رمز مدیر را وارد کنید.
+
+</div>
+
+</div>
+
+</section>
+
+`;
+
+}
+
+/* =====================================================
+   SCHOOL
+===================================================== */
+
+function SchoolPage() {
+
+    const grades = [
+        "همه",
+        "پایه چهارم",
+        "پایه پنجم",
+        "پایه ششم",
+        "پایه هفتم",
+        "پایه هشتم",
+        "پایه نهم"
+    ];
+
+    const products =
+        state.schoolPacks.filter(
+            product =>
+                schoolGradeFilter === "همه" ||
+                product.grade === schoolGradeFilter
+        );
+
+    return `
+
+<section class="max-w-7xl mx-auto px-4 py-8">
+
+<div class="bg-gradient-to-l from-emerald-600 to-teal-500 text-white rounded-3xl p-8 mb-8">
+
+<h1 class="text-3xl font-black">
+📚 درس و مدرسه
+</h1>
+
+<p class="mt-3 text-sm opacity-90">
+محصولات آموزشی پایه چهارم تا نهم
 </p>
 
-<div
-id="cardNumber"
-class="text-xl font-black tracking-widest"
+</div>
+
+<div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-7">
+
+${grades.map(
+grade => `
+
+<button
+onclick="schoolGradeFilter='${grade}'; render()"
+class="${
+schoolGradeFilter === grade
+? "bg-emerald-600 text-white"
+: "bg-white border"
+} px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap"
 >
-6219 8618 5208 4200
+${grade}
+</button>
+
+`
+).join("")}
+
+</div>
+
+${
+products.length === 0
+
+? `
+
+<div class="bg-white border rounded-2xl p-12 text-center">
+
+<div class="text-5xl mb-4">
+📦
+</div>
+
+<h3 class="font-bold">
+هنوز محصولی اضافه نشده است.
+</h3>
+
+<p class="text-xs text-slate-400 mt-2">
+مدیر می‌تواند از پنل مدیریت محصول اضافه کند.
+</p>
+
+</div>
+
+`
+
+: `
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+${products.map(product => ProductCard(product, "school")).join("")}
+
+</div>
+
+`
+
+}
+
+</section>
+
+`;
+
+}
+
+/* =====================================================
+   AI
+===================================================== */
+
+function AIPage() {
+
+    const categories = [
+        "همه",
+        "پرامپت",
+        "دوره AI",
+        "آموزش InShot"
+    ];
+
+    const products =
+        state.aiPacks.filter(
+            product =>
+                aiCategoryFilter === "همه" ||
+                product.category === aiCategoryFilter
+        );
+
+    return `
+
+<section class="max-w-7xl mx-auto px-4 py-8">
+
+<div class="bg-gradient-to-l from-purple-600 to-indigo-600 text-white rounded-3xl p-8 mb-8">
+
+<h1 class="text-3xl font-black">
+🤖 دنیای AI
+</h1>
+
+<p class="mt-3 text-sm opacity-90">
+محصولات و آموزش‌های هوش مصنوعی
+</p>
+
+</div>
+
+<div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-7">
+
+${categories.map(
+category => `
+
+<button
+onclick="aiCategoryFilter='${category}'; render()"
+class="${
+aiCategoryFilter === category
+? "bg-purple-600 text-white"
+: "bg-white border"
+} px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap"
+>
+${category}
+</button>
+
+`
+).join("")}
+
+</div>
+
+${
+products.length === 0
+
+? `
+
+<div class="bg-white border rounded-2xl p-12 text-center">
+
+<div class="text-5xl mb-4">
+🤖
+</div>
+
+<h3 class="font-bold">
+هنوز محصول AI اضافه نشده است.
+</h3>
+
+</div>
+
+`
+
+: `
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+${products.map(product => ProductCard(product, "ai")).join("")}
+
+</div>
+
+`
+
+}
+
+</section>
+
+`;
+
+}
+
+/* =====================================================
+   PRODUCT CARD
+===================================================== */
+
+function ProductCard(product, type) {
+
+    const accent =
+        type === "school"
+        ? "emerald"
+        : "purple";
+
+    return `
+
+<div class="card-hover bg-white border rounded-3xl p-5 shadow-sm">
+
+<span class="inline-block bg-${accent}-50 text-${accent}-700 px-3 py-1 rounded-lg text-[10px] font-black">
+${escapeHTML(
+    product.grade || product.category || ""
+)}
+</span>
+
+<h3 class="font-black text-lg mt-4">
+${escapeHTML(product.title)}
+</h3>
+
+${
+product.subject
+
+? `<p class="text-xs text-slate-400 mt-2">
+درس: ${escapeHTML(product.subject)}
+</p>`
+
+: ""
+
+}
+
+<p class="text-xs text-slate-500 leading-6 mt-3 min-h-[48px]">
+${escapeHTML(product.desc)}
+</p>
+
+<div class="border-t mt-5 pt-4 flex items-center justify-between gap-3">
+
+<div>
+
+<div class="text-[10px] text-slate-400">
+قیمت
+</div>
+
+<strong class="text-lg">
+${formatPrice(product.price)}
+</strong>
+
+<span class="text-[10px]">
+تومان
+</span>
+
 </div>
 
 <button
-onclick="copyCard()"
-class="btn gray mt-4"
+onclick='openProduct(${JSON.stringify(product.id)})'
+class="bg-${accent}-600 text-white px-4 py-2 rounded-xl text-xs font-black"
+>
+مشاهده و خرید
+</button>
+
+</div>
+
+</div>
+
+`;
+
+}
+
+function openProduct(id) {
+
+    const product =
+        state.schoolPacks.find(
+            item => item.id === id
+        ) ||
+        state.aiPacks.find(
+            item => item.id === id
+        );
+
+    if (!product) {
+
+        showToast(
+            "محصول پیدا نشد.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    selectedProduct = product;
+
+    view = "product";
+
+    render();
+
+}
+
+/* =====================================================
+   PRODUCT PAGE
+===================================================== */
+
+function ProductPage() {
+
+    if (!selectedProduct) {
+
+        return `
+        <div class="p-10 text-center">
+        محصول انتخاب نشده است.
+        </div>
+        `;
+
+    }
+
+    return `
+
+<section class="max-w-lg mx-auto px-4 py-10">
+
+<div class="bg-white border rounded-3xl shadow-sm p-7">
+
+<div class="text-5xl mb-5">
+📦
+</div>
+
+<h1 class="text-2xl font-black">
+${escapeHTML(selectedProduct.title)}
+</h1>
+
+<p class="text-sm text-slate-500 leading-7 mt-4">
+${escapeHTML(selectedProduct.desc)}
+</p>
+
+<div class="bg-indigo-50 rounded-2xl p-5 mt-6">
+
+<div class="flex justify-between">
+
+<span>
+مبلغ
+</span>
+
+<strong class="text-indigo-700">
+${formatPrice(selectedProduct.price)}
+ تومان
+</strong>
+
+</div>
+
+</div>
+
+<button
+onclick="startPayment(selectedProduct)"
+class="w-full bg-indigo-600 text-white py-4 rounded-xl font-black mt-6"
+>
+💳 ادامه پرداخت
+</button>
+
+</div>
+
+</section>
+
+`;
+
+}
+
+/* =====================================================
+   PAYMENT PAGE
+===================================================== */
+
+function PaymentPage() {
+
+    if (!selectedProduct) {
+
+        return `
+        <div class="p-10 text-center">
+        محصول انتخاب نشده است.
+        </div>
+        `;
+
+    }
+
+    return `
+
+<section class="max-w-md mx-auto px-4 py-10">
+
+<div class="bg-white border rounded-3xl shadow-xl p-6">
+
+<div class="text-center">
+
+<div class="text-5xl mb-4">
+💳
+</div>
+
+<h1 class="text-2xl font-black">
+پرداخت کارت‌به‌کارت
+</h1>
+
+<p class="text-xs text-slate-500 mt-2">
+شماره کارت فقط در همین مرحله پرداخت نمایش داده می‌شود.
+</p>
+
+</div>
+
+<!-- شماره کارت فقط هنگام پرداخت -->
+
+<div class="bg-slate-900 text-white rounded-2xl p-6 mt-7 text-center">
+
+<div class="text-xs text-slate-400 mb-3">
+شماره کارت
+</div>
+
+<div class="text-xl font-black tracking-wider" dir="ltr">
+${CARD_DISPLAY}
+</div>
+
+<button
+onclick="copyText('${CARD_NUMBER}','شماره کارت کپی شد')"
+class="bg-white text-slate-900 px-5 py-2 rounded-xl text-xs font-black mt-5"
 >
 📋 کپی شماره کارت
 </button>
 
 </div>
 
-<div
-id="paymentProduct"
-class="bg-indigo-50 rounded-2xl p-4 mb-5"
-></div>
+<div class="bg-indigo-50 rounded-2xl p-5 mt-5">
 
-<form onsubmit="submitOrder(event)">
+<div class="flex justify-between gap-3">
 
-<label class="font-bold text-sm">
-🧾 عکس رسید پرداخت
+<span>
+محصول
+</span>
+
+<strong>
+${escapeHTML(selectedProduct.title)}
+</strong>
+
+</div>
+
+<div class="flex justify-between mt-3">
+
+<span>
+مبلغ
+</span>
+
+<strong class="text-indigo-700">
+${formatPrice(selectedProduct.price)}
+ تومان
+</strong>
+
+</div>
+
+</div>
+
+<form
+onsubmit="
+event.preventDefault();
+submitPayment(this);
+"
+class="mt-6"
+>
+
+<label class="block font-bold text-sm mb-2">
+🧾 تصویر رسید پرداخت
 </label>
 
 <input
-id="receipt"
 type="file"
 accept="image/*"
 required
-class="input mt-2"
->
+class="w-full border rounded-xl p-3 text-xs"
+/>
 
-<button class="btn green w-full mt-5">
-ارسال رسید
+<button
+type="submit"
+class="w-full bg-emerald-600 text-white py-3 rounded-xl font-black mt-4"
+>
+📤 ارسال رسید برای مدیر
 </button>
 
 </form>
@@ -513,129 +1876,585 @@ class="input mt-2"
 
 </section>
 
+`;
 
-<!-- ================= USER PANEL ================= -->
+}
 
-<section id="userPanel" class="hidden-page">
+/* =====================================================
+   USER PANEL
+===================================================== */
 
-<div class="max-w-4xl mx-auto">
+function UserPanel() {
 
-<div class="card p-7 mb-6">
+    if (
+        !state.currentUser ||
+        state.currentUser.role !== "user"
+    ) {
 
-<h2 class="text-2xl font-black mb-4">
+        return LoginPage();
+
+    }
+
+    const orders =
+        state.orders.filter(
+            order =>
+                order.userId ===
+                state.currentUser.id
+        );
+
+    return `
+
+<section class="max-w-5xl mx-auto px-4 py-8">
+
+<div class="bg-white border rounded-3xl p-7">
+
+<h1 class="text-2xl font-black mb-6">
 👤 پنل کاربری
-</h2>
+</h1>
 
-<div id="userInfo"></div>
+<div class="bg-indigo-50 rounded-2xl p-5 mb-7">
 
-</div>
-
-<div class="card p-7">
-
-<h3 class="text-xl font-black mb-5">
-📦 سفارش‌های من
+<h3 class="font-black">
+${escapeHTML(state.currentUser.name)}
 </h3>
 
-<div id="myOrders"></div>
+<p class="text-xs text-slate-500 mt-2">
+📱 ${escapeHTML(state.currentUser.phone)}
+</p>
+
+<p class="text-xs text-slate-500 mt-1">
+👤 ${escapeHTML(state.currentUser.username)}
+</p>
 
 </div>
+
+<h2 class="font-black mb-4">
+📦 سفارش‌های من
+</h2>
+
+${
+orders.length === 0
+
+? `
+
+<div class="text-center text-slate-400 py-12">
+هنوز سفارشی ثبت نکرده‌اید.
+</div>
+
+`
+
+: `
+
+<div class="space-y-4">
+
+${orders.map(order => `
+
+<div class="border rounded-2xl p-5">
+
+<div class="flex flex-wrap justify-between gap-4">
+
+<div>
+
+<h3 class="font-black">
+${escapeHTML(order.title)}
+</h3>
+
+<p class="text-xs text-slate-500 mt-2">
+${formatPrice(order.price)} تومان
+</p>
+
+<p class="text-[10px] text-slate-400 mt-1">
+${escapeHTML(order.date)}
+</p>
+
+</div>
+
+<div>
+
+${
+order.status === "تأیید شده"
+
+? `<span class="bg-emerald-100 text-emerald-700 px-3 py-2 rounded-xl text-xs font-bold">
+✅ تأیید شده
+</span>`
+
+: order.status === "رد شده"
+
+? `<span class="bg-rose-100 text-rose-700 px-3 py-2 rounded-xl text-xs font-bold">
+❌ رد شده
+</span>`
+
+: `<span class="bg-amber-100 text-amber-700 px-3 py-2 rounded-xl text-xs font-bold">
+⏳ در انتظار بررسی
+</span>`
+
+}
+
+</div>
+
+</div>
+
+${
+order.status === "تأیید شده"
+
+? `
+
+<button
+onclick='downloadOrder(${JSON.stringify(order)})'
+class="w-full bg-emerald-600 text-white py-3 rounded-xl font-black mt-5"
+>
+⬇️ دانلود فایل
+</button>
+
+`
+
+: `
+
+<div class="bg-slate-50 rounded-xl p-3 text-center text-xs text-slate-500 mt-5">
+🔒 دانلود پس از تأیید رسید فعال می‌شود.
+</div>
+
+`
+
+}
+
+</div>
+
+`).join("")}
+
+</div>
+
+`
+
+}
 
 </div>
 
 </section>
 
+`;
 
-<!-- ================= ADMIN ================= -->
+}
 
-<section id="admin" class="hidden-page">
+/* =====================================================
+   ADMIN OTP SECTION
+===================================================== */
 
-<div class="bg-slate-900 text-white rounded-3xl p-7 mb-6">
+function AdminOTP() {
 
-<h1 class="text-2xl font-black">
-🛡️ پنل مدیریت
-</h1>
+    if (state.otpRequests.length === 0) {
 
-<p class="text-slate-400 mt-2">
-مدیر: محمد معين سليم صاحب اینجا هست
-</p>
+        return `
+        <div class="text-center py-10 text-slate-400 text-sm">
+        هنوز کسی ثبت‌نام نکرده است.
+        </div>
+        `;
 
-</div>
+    }
 
+    return `
 
-<!-- OTP REQUESTS -->
+<div class="space-y-4">
 
-<div class="card p-6 mb-6">
+${state.otpRequests.map(request => `
 
-<div class="flex justify-between items-center mb-5">
+<div class="border rounded-2xl p-5 bg-slate-50">
 
-<h2 class="text-xl font-black">
-📱 کدهای ثبت‌نام
-</h2>
+<div class="grid md:grid-cols-2 gap-3 text-sm">
 
-<span
-id="otpCount"
-class="bg-indigo-100 text-indigo-700 px-3 py-2 rounded-xl text-xs font-bold"
->
-0
+<div>
+<span class="text-slate-400">
+نام:
 </span>
 
-</div>
-
-<div id="adminOtps"></div>
-
-</div>
-
-
-<!-- USERS -->
-
-<div class="card p-6 mb-6">
-
-<h2 class="text-xl font-black mb-5">
-👥 کاربران ثبت‌نام‌شده
-</h2>
-
-<div id="adminUsers"></div>
+<strong class="mr-2">
+${escapeHTML(request.name)}
+</strong>
 
 </div>
 
+<div>
+<span class="text-slate-400">
+شماره:
+</span>
 
-<!-- ORDERS -->
-
-<div class="card p-6 mb-6">
-
-<h2 class="text-xl font-black mb-5">
-🧾 سفارش‌ها و رسیدها
-</h2>
-
-<div id="adminOrders"></div>
+<strong class="mr-2" dir="ltr">
+${escapeHTML(request.phone)}
+</strong>
 
 </div>
 
+<div>
+<span class="text-slate-400">
+نام کاربری:
+</span>
 
-<!-- ADD SCHOOL PRODUCT -->
+<strong class="mr-2">
+${escapeHTML(request.username)}
+</strong>
 
-<div class="card p-6 mb-6">
+</div>
 
-<h2 class="text-xl font-black mb-5">
-➕ افزودن محصول درسی
-</h2>
+<div>
+<span class="text-slate-400">
+تاریخ:
+</span>
+
+<strong class="mr-2">
+${escapeHTML(request.createdAt)}
+</strong>
+
+</div>
+
+</div>
+
+<div class="bg-white border rounded-xl p-4 mt-4">
+
+<div class="text-xs text-slate-500 mb-3">
+کد تأیید برای ارسال به کاربر:
+</div>
+
+<div class="flex gap-3">
+
+<div
+class="flex-1 bg-slate-900 text-white rounded-xl py-3 text-center text-2xl font-black tracking-[.3em]"
+>
+${request.code}
+</div>
+
+<button
+onclick="copyText('${request.code}','کد تأیید کپی شد')"
+class="bg-indigo-600 text-white px-4 rounded-xl font-bold"
+>
+📋 کپی
+</button>
+
+</div>
+
+</div>
+
+<div class="mt-3">
+
+${
+request.status === "confirmed"
+
+? `<span class="inline-block bg-emerald-100 text-emerald-700 px-3 py-2 rounded-xl text-xs font-bold">
+✅ تأیید شد و ثبت‌نام انجام شد
+</span>`
+
+: `<span class="inline-block bg-amber-100 text-amber-700 px-3 py-2 rounded-xl text-xs font-bold">
+⏳ منتظر تأیید کاربر
+</span>`
+
+}
+
+</div>
+
+</div>
+
+`).join("")}
+
+</div>
+
+`;
+
+}
+
+/* =====================================================
+   ADMIN ORDERS
+===================================================== */
+
+function AdminOrders() {
+
+    if (state.orders.length === 0) {
+
+        return `
+        <div class="text-center py-10 text-slate-400">
+        هنوز سفارشی ثبت نشده است.
+        </div>
+        `;
+
+    }
+
+    return `
+
+<div class="space-y-5">
+
+${state.orders.map(order => `
+
+<div class="border rounded-2xl overflow-hidden">
+
+<div class="bg-slate-50 p-5">
+
+<div class="grid md:grid-cols-2 gap-3 text-sm">
+
+<div>
+کاربر:
+<strong>
+${escapeHTML(order.userName)}
+</strong>
+</div>
+
+<div>
+شماره:
+<strong dir="ltr">
+${escapeHTML(order.phone)}
+</strong>
+</div>
+
+<div>
+نام کاربری:
+<strong>
+${escapeHTML(order.username)}
+</strong>
+</div>
+
+<div>
+محصول:
+<strong>
+${escapeHTML(order.title)}
+</strong>
+</div>
+
+<div>
+مبلغ:
+<strong>
+${formatPrice(order.price)} تومان
+</strong>
+</div>
+
+<div>
+تاریخ:
+<strong>
+${escapeHTML(order.date)}
+</strong>
+</div>
+
+</div>
+
+</div>
+
+<div class="p-5">
+
+<h4 class="font-bold text-sm mb-4">
+🧾 رسید پرداخت
+</h4>
+
+${
+order.receiptData
+
+? `<img
+src="${order.receiptData}"
+class="max-w-full max-h-[500px] mx-auto rounded-xl border object-contain"
+/>`
+
+: `<div class="text-rose-500 text-xs">
+رسید وجود ندارد.
+</div>`
+
+}
+
+${
+order.status === "در انتظار بررسی"
+
+? `
+
+<div class="grid grid-cols-2 gap-3 mt-5">
+
+<button
+onclick="approveOrder('${order.id}')"
+class="bg-emerald-600 text-white py-3 rounded-xl font-black"
+>
+✅ تأیید
+</button>
+
+<button
+onclick="rejectOrder('${order.id}')"
+class="bg-rose-600 text-white py-3 rounded-xl font-black"
+>
+❌ رد
+</button>
+
+</div>
+
+`
+
+: order.status === "تأیید شده"
+
+? `<div class="bg-emerald-50 text-emerald-700 p-3 rounded-xl text-center mt-5 text-sm font-bold">
+✅ تأیید شده
+</div>`
+
+: `<div class="bg-rose-50 text-rose-700 p-3 rounded-xl text-center mt-5 text-sm font-bold">
+❌ رد شده
+</div>`
+
+}
+
+</div>
+
+</div>
+
+`).join("")}
+
+</div>
+
+`;
+
+}
+
+/* =====================================================
+   ADMIN USERS
+===================================================== */
+
+function AdminUsers() {
+
+    const users =
+        state.users.filter(user => {
+
+            const q =
+                searchTerm.toLowerCase();
+
+            return (
+                user.name.toLowerCase().includes(q) ||
+                user.phone.includes(q) ||
+                user.username.toLowerCase().includes(q)
+            );
+
+        });
+
+    return `
+
+<div>
+
+<input
+value="${escapeHTML(searchTerm)}"
+oninput="
+searchTerm=this.value;
+render();
+"
+placeholder="جستجوی نام، شماره یا نام کاربری"
+class="w-full p-3 border rounded-xl text-sm mb-5"
+/>
+
+<div class="overflow-x-auto">
+
+<table class="w-full text-right text-sm">
+
+<thead class="bg-slate-50">
+
+<tr>
+
+<th class="p-3">
+نام
+</th>
+
+<th class="p-3">
+نام کاربری
+</th>
+
+<th class="p-3">
+شماره
+</th>
+
+<th class="p-3">
+سفارش
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+${
+users.length === 0
+
+? `<tr>
+<td colspan="4" class="p-8 text-center text-slate-400">
+کاربری پیدا نشد.
+</td>
+</tr>`
+
+: users.map(user => `
+
+<tr class="border-t">
+
+<td class="p-3">
+${escapeHTML(user.name)}
+</td>
+
+<td class="p-3">
+${escapeHTML(user.username)}
+</td>
+
+<td class="p-3" dir="ltr">
+${escapeHTML(user.phone)}
+</td>
+
+<td class="p-3">
+${user.orderCount || 0}
+</td>
+
+</tr>
+
+`).join("")
+
+}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+`;
+
+}
+
+/* =====================================================
+   ADMIN PRODUCTS
+===================================================== */
+
+function AdminProducts() {
+
+    return `
+
+<div class="grid lg:grid-cols-2 gap-6">
+
+<div class="bg-slate-50 border rounded-2xl p-5">
+
+<h3 class="font-black mb-5">
+📚 افزودن محصول درسی
+</h3>
 
 <form
-onsubmit="addSchoolProduct(event)"
-class="grid md:grid-cols-2 gap-3"
+onsubmit="
+event.preventDefault();
+addSchoolProduct(this);
+"
+class="space-y-3"
 >
 
 <input
-id="schoolTitle"
-class="input"
-placeholder="عنوان محصول"
+name="title"
 required
->
+placeholder="عنوان محصول"
+class="w-full p-3 border rounded-xl"
+/>
+
+<input
+name="subject"
+required
+placeholder="نام درس"
+class="w-full p-3 border rounded-xl"
+/>
 
 <select
-id="schoolGrade"
-class="input"
-required
+name="grade"
+class="w-full p-3 border rounded-xl"
 >
 
 <option>پایه چهارم</option>
@@ -648,66 +2467,60 @@ required
 </select>
 
 <input
-id="schoolSubject"
-class="input"
-placeholder="نام درس"
+name="price"
 required
->
-
-<input
-id="schoolPrice"
 type="number"
-class="input"
 placeholder="قیمت به تومان"
-required
->
+class="w-full p-3 border rounded-xl"
+/>
 
 <textarea
-id="schoolDesc"
-class="input md:col-span-2"
-placeholder="توضیحات"
+name="desc"
 required
+placeholder="توضیحات محصول"
+class="w-full p-3 border rounded-xl min-h-[100px]"
 ></textarea>
 
 <input
-id="schoolFile"
 type="file"
-class="input md:col-span-2"
 required
->
+class="w-full p-3 border rounded-xl bg-white text-xs"
+/>
 
-<button class="btn green md:col-span-2">
-افزودن محصول
+<button
+class="w-full bg-emerald-600 text-white py-3 rounded-xl font-black"
+>
+➕ افزودن محصول درسی
 </button>
 
 </form>
 
 </div>
 
+<div class="bg-slate-50 border rounded-2xl p-5">
 
-<!-- ADD AI PRODUCT -->
-
-<div class="card p-6">
-
-<h2 class="text-xl font-black mb-5">
-➕ افزودن محصول AI
-</h2>
+<h3 class="font-black mb-5">
+🤖 افزودن محصول AI
+</h3>
 
 <form
-onsubmit="addAIProduct(event)"
-class="grid md:grid-cols-2 gap-3"
+onsubmit="
+event.preventDefault();
+addAIProduct(this);
+"
+class="space-y-3"
 >
 
 <input
-id="aiTitle"
-class="input"
-placeholder="عنوان محصول"
+name="title"
 required
->
+placeholder="عنوان محصول"
+class="w-full p-3 border rounded-xl"
+/>
 
 <select
-id="aiCategory"
-class="input"
+name="category"
+class="w-full p-3 border rounded-xl"
 >
 
 <option>پرامپت</option>
@@ -717,103 +2530,393 @@ class="input"
 </select>
 
 <input
-id="aiPrice"
-type="number"
-class="input"
-placeholder="قیمت"
+name="price"
 required
->
+type="number"
+placeholder="قیمت به تومان"
+class="w-full p-3 border rounded-xl"
+/>
 
 <textarea
-id="aiDesc"
-class="input md:col-span-2"
-placeholder="توضیحات"
+name="desc"
 required
+placeholder="توضیحات محصول"
+class="w-full p-3 border rounded-xl min-h-[100px]"
 ></textarea>
 
 <input
-id="aiFile"
 type="file"
-class="input md:col-span-2"
 required
->
+class="w-full p-3 border rounded-xl bg-white text-xs"
+/>
 
-<button class="btn purple md:col-span-2">
-افزودن محصول
+<button
+class="w-full bg-purple-600 text-white py-3 rounded-xl font-black"
+>
+➕ افزودن محصول AI
 </button>
 
 </form>
 
 </div>
 
+</div>
+
+`;
+
+}
+
+/* =====================================================
+   ADMIN PAGE
+===================================================== */
+
+function AdminPage() {
+
+    if (
+        !state.currentUser ||
+        state.currentUser.role !== "admin"
+    ) {
+
+        return LoginPage();
+
+    }
+
+    const pendingOrders =
+        state.orders.filter(
+            order =>
+                order.status ===
+                "در انتظار بررسی"
+        ).length;
+
+    const pendingOTP =
+        state.otpRequests.filter(
+            item =>
+                item.status === "pending"
+        ).length;
+
+    return `
+
+<section class="max-w-7xl mx-auto px-4 py-8">
+
+<div class="bg-slate-900 text-white rounded-3xl p-7 mb-7">
+
+<div class="flex flex-wrap justify-between gap-5">
+
+<div>
+
+<h1 class="text-2xl font-black">
+🛡️ پنل مدیریت
+</h1>
+
+<p class="text-xs text-slate-400 mt-2">
+${escapeHTML(ADMIN_USERNAME)}
+</p>
+
+</div>
+
+<div class="flex gap-2">
+
+<div class="bg-white/10 rounded-xl px-4 py-3 text-center">
+
+<div class="text-2xl font-black">
+${state.users.length}
+</div>
+
+<div class="text-[10px] text-slate-400">
+کاربر
+</div>
+
+</div>
+
+<div class="bg-white/10 rounded-xl px-4 py-3 text-center">
+
+<div class="text-2xl font-black">
+${pendingOTP}
+</div>
+
+<div class="text-[10px] text-slate-400">
+کد جدید
+</div>
+
+</div>
+
+<div class="bg-white/10 rounded-xl px-4 py-3 text-center">
+
+<div class="text-2xl font-black">
+${pendingOrders}
+</div>
+
+<div class="text-[10px] text-slate-400">
+رسید جدید
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- OTP -->
+
+<div class="bg-white border rounded-3xl p-6 shadow-sm mb-7">
+
+<div class="flex justify-between items-center mb-5">
+
+<h2 class="text-xl font-black">
+📱 کدهای ثبت‌نام
+</h2>
+
+<span class="bg-indigo-100 text-indigo-700 px-3 py-2 rounded-xl text-xs font-bold">
+${state.otpRequests.length} درخواست
+</span>
+
+</div>
+
+${AdminOTP()}
+
+</div>
+
+<!-- ORDERS -->
+
+<div class="bg-white border rounded-3xl p-6 shadow-sm mb-7">
+
+<div class="flex justify-between items-center mb-5">
+
+<h2 class="text-xl font-black">
+🧾 سفارش‌ها و رسیدها
+</h2>
+
+<span class="bg-amber-100 text-amber-700 px-3 py-2 rounded-xl text-xs font-bold">
+${pendingOrders} در انتظار بررسی
+</span>
+
+</div>
+
+${AdminOrders()}
+
+</div>
+
+<!-- USERS -->
+
+<div class="bg-white border rounded-3xl p-6 shadow-sm mb-7">
+
+<h2 class="text-xl font-black mb-5">
+👥 کاربران ثبت‌نام‌شده
+</h2>
+
+${AdminUsers()}
+
+</div>
+
+<!-- PRODUCTS -->
+
+<div class="bg-white border rounded-3xl p-6 shadow-sm mb-7">
+
+<h2 class="text-xl font-black mb-5">
+➕ مدیریت محصولات
+</h2>
+
+${AdminProducts()}
+
+</div>
+
+<!-- PRODUCT LIST -->
+
+<div class="bg-white border rounded-3xl p-6 shadow-sm">
+
+<h2 class="text-xl font-black mb-5">
+📦 محصولات موجود
+</h2>
+
+<div class="grid md:grid-cols-2 gap-4">
+
+<div class="bg-emerald-50 rounded-2xl p-5">
+
+<h3 class="font-black">
+📚 محصولات درسی
+</h3>
+
+<p class="text-3xl font-black mt-3">
+${state.schoolPacks.length}
+</p>
+
+<p class="text-xs text-slate-500 mt-2">
+پایه چهارم تا نهم
+</p>
+
+</div>
+
+<div class="bg-purple-50 rounded-2xl p-5">
+
+<h3 class="font-black">
+🤖 محصولات AI
+</h3>
+
+<p class="text-3xl font-black mt-3">
+${state.aiPacks.length}
+</p>
+
+<p class="text-xs text-slate-500 mt-2">
+پرامپت و آموزش AI
+</p>
+
+</div>
+
+</div>
+
+</div>
+
 </section>
 
+`;
 
-<!-- ================= RULES ================= -->
+}
 
-<section id="rules" class="hidden-page">
+/* =====================================================
+   RULES
+===================================================== */
 
-<div class="max-w-3xl mx-auto card p-8 leading-8">
+function RulesPage() {
+
+    return `
+
+<section class="max-w-4xl mx-auto px-4 py-10">
+
+<div class="bg-white border rounded-3xl p-7 shadow-sm">
 
 <h1 class="text-2xl font-black mb-6">
 قوانین و مقررات
 </h1>
 
+<div class="space-y-5 text-sm text-slate-600 leading-8">
+
 <p>
-تمام فایل‌های آموزشی متعلق به آکادمی هوش برتر هستند.
+<strong>۱.</strong>
+تمامی فایل‌ها و محصولات ارائه‌شده متعلق به آکادمی هوش برتر هستند.
 </p>
 
 <p>
-پس از تأیید رسید، محصول در پنل کاربری قابل دریافت خواهد بود.
+<strong>۲.</strong>
+پس از تأیید پرداخت توسط مدیر، فایل خریداری‌شده در پنل کاربری فعال می‌شود.
 </p>
 
 <p>
-کاربر موظف است اطلاعات صحیح هنگام ثبت‌نام وارد کند.
+<strong>۳.</strong>
+پرداخت کارت‌به‌کارت است و شماره کارت فقط در مرحله پرداخت نمایش داده می‌شود.
 </p>
 
 <p>
-انتشار یا فروش مجدد فایل‌های خریداری‌شده مجاز نیست.
+<strong>۴.</strong>
+کاربر موظف است هنگام ثبت‌نام اطلاعات صحیح وارد کند.
 </p>
+
+<p>
+<strong>۵.</strong>
+انتشار، فروش یا توزیع مجدد فایل‌های خریداری‌شده بدون اجازه مجاز نیست.
+</p>
+
+</div>
 
 </div>
 
 </section>
 
+`;
 
-</main>
+}
 
+/* =====================================================
+   WELCOME USER
+===================================================== */
 
-<footer class="bg-slate-900 text-white mt-16">
+function WelcomeUser() {
+
+    return `
+
+<section class="max-w-lg mx-auto px-4 py-14">
+
+<div class="bg-white border rounded-3xl p-8 text-center shadow-sm">
+
+<div class="text-6xl mb-5">
+🎉
+</div>
+
+<h1 class="text-2xl font-black">
+ثبت‌نام با موفقیت انجام شد
+</h1>
+
+<p class="text-sm text-slate-500 mt-3 leading-7">
+حساب شما فعال شد و اکنون می‌توانید محصولات آکادمی را مشاهده کنید.
+</p>
+
+<button
+onclick="go('school')"
+class="bg-indigo-600 text-white px-6 py-3 rounded-xl font-black mt-6"
+>
+📚 مشاهده محصولات
+</button>
+
+</div>
+
+</section>
+
+`;
+
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+function Footer() {
+
+    return `
+
+<footer class="bg-slate-900 text-slate-300 mt-16">
 
 <div class="max-w-7xl mx-auto px-4 py-10">
 
-<h3 class="font-black text-xl mb-3">
+<div class="grid md:grid-cols-2 gap-8">
+
+<div>
+
+<h3 class="text-white font-black mb-3">
 آکادمی هوش برتر
 </h3>
 
-<p class="text-slate-400 text-sm">
+<p class="text-xs text-slate-400 leading-7">
 مرکز فروش فایل‌های آموزشی و محصولات هوش مصنوعی.
 </p>
 
-<div class="mt-6">
+</div>
+
+<div>
+
+<h4 class="text-white font-bold mb-3">
+دسترسی سریع
+</h4>
+
+<div class="space-y-2 text-xs">
 
 <button
-onclick="showPage('school')"
-class="text-slate-300 ml-4"
+onclick="go('school')"
+class="block hover:text-white"
 >
 📚 درس و مدرسه
 </button>
 
 <button
-onclick="showPage('ai')"
-class="text-slate-300 ml-4"
+onclick="go('ai')"
+class="block hover:text-white"
 >
 🤖 دنیای AI
 </button>
 
 <button
-onclick="showPage('rules')"
-class="text-slate-300"
+onclick="go('rules')"
+class="block hover:text-white"
 >
 قوانین و مقررات
 </button>
@@ -822,1770 +2925,133 @@ class="text-slate-300"
 
 </div>
 
+</div>
+
+</div>
+
+<div class="border-t border-slate-800 text-center py-4 text-[10px] text-slate-500">
+
+تمامی حقوق مادی و معنوی این وب‌سایت متعلق به آکادمی هوش برتر می‌باشد.
+
+</div>
+
 </footer>
 
-
-<div id="toastContainer"></div>
-
-
-<script>
-
-/* =========================================================
-   SUPABASE
-   این دو مقدار را با اطلاعات پروژه خودت جایگزین کن
-========================================================= */
-
-const SUPABASE_URL =
-"YOUR_SUPABASE_PROJECT_URL";
-
-const SUPABASE_KEY =
-"YOUR_SUPABASE_PUBLISHABLE_KEY";
-
-const { createClient } =
-supabase;
-
-const db =
-createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-
-/* =========================================================
-   تنظیمات
-========================================================= */
-
-const ADMIN_USERNAME =
-"محمد معين سليم صاحب اینجا هست";
-
-const CARD_NUMBER =
-"6219861852084200";
-
-let currentUser =
-JSON.parse(
-    localStorage.getItem("currentUser") || "null"
-);
-
-let pendingUser =
-JSON.parse(
-    localStorage.getItem("pendingUser") || "null"
-);
-
-let selectedProduct =
-null;
-
-let schoolFilter =
-"همه";
-
-
-/* =========================================================
-   Toast
-========================================================= */
-
-function toast(message,type="success"){
-
-    const div =
-    document.createElement("div");
-
-    div.className =
-    "toast " +
-    (type === "error"
-    ? "bg-rose-600"
-    : "bg-emerald-600");
-
-    div.innerText =
-    message;
-
-    document
-    .getElementById("toastContainer")
-    .appendChild(div);
-
-    setTimeout(()=>{
-        div.remove();
-    },3500);
-}
-
-
-/* =========================================================
-   صفحات
-========================================================= */
-
-function showPage(page){
-
-    document
-    .querySelectorAll("main section")
-    .forEach(s=>{
-        s.classList.add("hidden-page");
-    });
-
-    const el =
-    document.getElementById(page);
-
-    if(el){
-        el.classList.remove("hidden-page");
-    }
-
-    if(page === "school"){
-        loadSchoolProducts();
-    }
-
-    if(page === "ai"){
-        loadAIProducts();
-    }
-
-    if(page === "userPanel"){
-        loadUserPanel();
-    }
-
-    if(page === "admin"){
-        loadAdmin();
-    }
-
-    window.scrollTo({
-        top:0,
-        behavior:"smooth"
-    });
+`;
 
 }
 
+/* =====================================================
+   APP RENDER
+===================================================== */
 
-/* =========================================================
-   Header
-========================================================= */
+function render() {
 
-function updateHeader(){
+    let content = "";
 
-    const box =
-    document.getElementById("authButtons");
+    switch (view) {
 
-    if(!currentUser){
+        case "welcome":
+            content = Welcome();
+            break;
 
-        box.innerHTML = `
+        case "signup":
+            content = SignupPage();
+            break;
 
-        <div class="flex gap-2">
+        case "otp":
+            content = OTPPage();
+            break;
 
-        <button
-        onclick="showPage('login')"
-        class="btn gray"
-        >
-        ورود
-        </button>
+        case "login":
+            content = LoginPage();
+            break;
 
-        <button
-        onclick="showPage('signup')"
-        class="btn primary"
-        >
-        ثبت‌نام
-        </button>
+        case "school":
+            content = SchoolPage();
+            break;
 
-        </div>
+        case "ai":
+            content = AIPage();
+            break;
 
-        `;
+        case "product":
+            content = ProductPage();
+            break;
 
-        return;
-    }
+        case "payment":
+            content = PaymentPage();
+            break;
 
+        case "user":
+            content = UserPanel();
+            break;
 
-    if(currentUser.isAdmin){
+        case "admin":
+            content = AdminPage();
+            break;
 
-        box.innerHTML = `
+        case "rules":
+            content = RulesPage();
+            break;
 
-        <div class="flex gap-2">
+        case "welcome_user":
+            content = WelcomeUser();
+            break;
 
-        <button
-        onclick="showPage('admin')"
-        class="btn orange"
-        >
-        🛡️ پنل مدیریت
-        </button>
-
-        <button
-        onclick="logout()"
-        class="btn red"
-        >
-        خروج
-        </button>
-
-        </div>
-
-        `;
-
-    }else{
-
-        box.innerHTML = `
-
-        <div class="flex gap-2">
-
-        <button
-        onclick="showPage('userPanel')"
-        class="btn primary"
-        >
-        👤 پنل من
-        </button>
-
-        <button
-        onclick="logout()"
-        class="btn red"
-        >
-        خروج
-        </button>
-
-        </div>
-
-        `;
+        default:
+            content = Welcome();
 
     }
+
+    document.getElementById("root").innerHTML = `
+
+<div class="min-h-screen flex flex-col">
+
+<div class="flex-1">
+
+${Header()}
+
+<main>
+${content}
+</main>
+
+</div>
+
+${Footer()}
+
+${
+toast
+
+? `
+
+<div class="fixed bottom-5 left-5 z-[9999]">
+
+<div class="${
+toast.type === "error"
+? "bg-rose-600"
+: "bg-emerald-600"
+} text-white px-5 py-3 rounded-xl shadow-2xl font-bold text-sm">
+
+${escapeHTML(toast.message)}
+
+</div>
+
+</div>
+
+`
+
+: ""
 
 }
 
+</div>
 
-/* =========================================================
-   ثبت نام
-========================================================= */
-
-async function signup(event){
-
-    event.preventDefault();
-
-    const name =
-    document.getElementById("signupName").value.trim();
-
-    const phone =
-    document.getElementById("signupPhone").value.trim();
-
-    const username =
-    document.getElementById("signupUsername").value.trim();
-
-    const password =
-    document.getElementById("signupPassword").value;
-
-    const confirm =
-    document.getElementById("signupConfirm").value;
-
-
-    if(password !== confirm){
-
-        toast(
-            "رمزهای عبور یکسان نیستند",
-            "error"
-        );
-
-        return;
-    }
-
-
-    /* بررسی کاربر قبلی */
-
-    const {data:existing,error:findError} =
-    await db
-    .from("users")
-    .select("id")
-    .or(
-        `phone.eq.${phone},username.eq.${username}`
-    )
-    .limit(1);
-
-
-    if(findError){
-
-        console.error(findError);
-
-        toast(
-            "خطا در اتصال به دیتابیس",
-            "error"
-        );
-
-        return;
-    }
-
-
-    if(existing && existing.length){
-
-        toast(
-            "شماره تماس یا نام کاربری قبلاً ثبت شده است",
-            "error"
-        );
-
-        return;
-    }
-
-
-    /* ساخت کد */
-
-    const code =
-    Math.floor(
-        100000 +
-        Math.random()*900000
-    ).toString();
-
-
-    const {data:user,error} =
-    await db
-    .from("users")
-    .insert({
-
-        name:name,
-
-        phone:phone,
-
-        username:username,
-
-        password:password,
-
-        otp_code:code,
-
-        otp_verified:false,
-
-        created_at:new Date().toISOString()
-
-    })
-    .select()
-    .single();
-
-
-    if(error){
-
-        console.error(error);
-
-        toast(
-            "ثبت‌نام انجام نشد. جدول users را بررسی کنید.",
-            "error"
-        );
-
-        return;
-    }
-
-
-    pendingUser = user;
-
-    localStorage.setItem(
-        "pendingUser",
-        JSON.stringify(user)
-    );
-
-
-    showPage("otp");
-
-    toast(
-        "کد ثبت‌نام برای مدیر ساخته شد"
-    );
+`;
 
 }
 
-
-/* =========================================================
-   تأیید کد
-========================================================= */
-
-async function verifyCode(event){
-
-    event.preventDefault();
-
-    if(!pendingUser){
-
-        toast(
-            "درخواست ثبت‌نام پیدا نشد",
-            "error"
-        );
-
-        return;
-    }
-
-
-    const code =
-    document
-    .getElementById("otpCode")
-    .value
-    .trim();
-
-
-    const {data:user,error} =
-    await db
-    .from("users")
-    .select("*")
-    .eq("id",pendingUser.id)
-    .single();
-
-
-    if(error || !user){
-
-        toast(
-            "کاربر پیدا نشد",
-            "error"
-        );
-
-        return;
-    }
-
-
-    if(code !== user.otp_code){
-
-        toast(
-            "کد اشتباه است",
-            "error"
-        );
-
-        return;
-    }
-
-
-    const {data:updated,error:updateError} =
-    await db
-    .from("users")
-    .update({
-        otp_verified:true
-    })
-    .eq("id",user.id)
-    .select()
-    .single();
-
-
-    if(updateError){
-
-        toast(
-            "خطا در تأیید کد",
-            "error"
-        );
-
-        return;
-    }
-
-
-    currentUser = {
-
-        ...updated,
-
-        isAdmin:false
-
-    };
-
-
-    localStorage.setItem(
-        "currentUser",
-        JSON.stringify(currentUser)
-    );
-
-    localStorage.removeItem(
-        "pendingUser"
-    );
-
-    pendingUser = null;
-
-
-    updateHeader();
-
-    toast(
-        "✅ ثبت‌نام تأیید شد"
-    );
-
-    showPage("school");
-
-}
-
-
-/* =========================================================
-   ورود
-========================================================= */
-
-async function loginUser(event){
-
-    event.preventDefault();
-
-
-    const username =
-    document
-    .getElementById("loginUsername")
-    .value
-    .trim();
-
-
-    const password =
-    document
-    .getElementById("loginPassword")
-    .value;
-
-
-    /* ورود مدیر */
-
-    if(
-        username ===
-        ADMIN_USERNAME
-    ){
-
-        /*
-        رمز مدیر را اینجا نگذار.
-        برای امنیت واقعی باید Auth سمت سرور استفاده شود.
-        */
-
-        toast(
-            "برای امنیت، ورود مدیر باید با Supabase Auth تنظیم شود.",
-            "error"
-        );
-
-        return;
-    }
-
-
-    const {data:user,error} =
-    await db
-    .from("users")
-    .select("*")
-    .eq("username",username)
-    .eq("password",password)
-    .eq("otp_verified",true)
-    .single();
-
-
-    if(error || !user){
-
-        toast(
-            "نام کاربری یا رمز عبور اشتباه است",
-            "error"
-        );
-
-        return;
-    }
-
-
-    currentUser = {
-
-        ...user,
-
-        isAdmin:false
-
-    };
-
-
-    localStorage.setItem(
-        "currentUser",
-        JSON.stringify(currentUser)
-    );
-
-
-    updateHeader();
-
-    showPage("school");
-
-    toast(
-        `خوش آمدید ${user.name}`
-    );
-
-}
-
-
-/* =========================================================
-   خروج
-========================================================= */
-
-function logout(){
-
-    currentUser = null;
-
-    localStorage.removeItem(
-        "currentUser"
-    );
-
-    updateHeader();
-
-    showPage("home");
-
-}
-
-
-/* =========================================================
-   محصولات مدرسه
-========================================================= */
-
-async function loadSchoolProducts(){
-
-    const box =
-    document.getElementById("schoolProducts");
-
-    box.innerHTML =
-    `<p class="text-slate-400">
-    در حال دریافت محصولات...
-    </p>`;
-
-
-    const {data,error} =
-    await db
-    .from("products")
-    .select("*")
-    .eq("type","school")
-    .order("created_at",{
-        ascending:false
-    });
-
-
-    if(error){
-
-        box.innerHTML =
-        `<p class="text-rose-500">
-        محصولات هنوز در دیتابیس ساخته نشده‌اند.
-        </p>`;
-
-        return;
-    }
-
-
-    let products =
-    data || [];
-
-
-    if(schoolFilter !== "همه"){
-
-        products =
-        products.filter(
-            p =>
-            p.grade === schoolFilter
-        );
-
-    }
-
-
-    if(!products.length){
-
-        box.innerHTML =
-        `<div class="card p-8 text-center text-slate-400">
-        محصولی برای این پایه وجود ندارد.
-        </div>`;
-
-        return;
-    }
-
-
-    box.innerHTML =
-    products.map(p=>`
-
-    <div class="card p-5">
-
-        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-xl">
-        ${escapeHTML(p.grade || "")}
-        </span>
-
-        <h3 class="text-xl font-black mt-4">
-        ${escapeHTML(p.title || "")}
-        </h3>
-
-        <p class="text-sm text-slate-500 mt-3">
-        ${escapeHTML(p.description || "")}
-        </p>
-
-        <div class="flex justify-between items-center mt-6">
-
-            <strong>
-            ${Number(p.price || 0).toLocaleString()}
-            تومان
-            </strong>
-
-            <button
-            onclick='buyProduct(${JSON.stringify(p)})'
-            class="btn green"
-            >
-            خرید
-            </button>
-
-        </div>
-
-    </div>
-
-    `).join("");
-
-}
-
-
-function filterSchool(value){
-
-    schoolFilter = value;
-
-    loadSchoolProducts();
-
-}
-
-
-/* =========================================================
-   محصولات AI
-========================================================= */
-
-async function loadAIProducts(){
-
-    const box =
-    document.getElementById("aiProducts");
-
-    const {data,error} =
-    await db
-    .from("products")
-    .select("*")
-    .eq("type","ai")
-    .order("created_at",{
-        ascending:false
-    });
-
-
-    if(error){
-
-        box.innerHTML =
-        `<p class="text-rose-500">
-        محصولات هنوز اضافه نشده‌اند.
-        </p>`;
-
-        return;
-    }
-
-
-    if(!data.length){
-
-        box.innerHTML =
-        `<div class="card p-8 text-center text-slate-400">
-        هنوز محصولی اضافه نشده است.
-        </div>`;
-
-        return;
-    }
-
-
-    box.innerHTML =
-    data.map(p=>`
-
-    <div class="card p-5">
-
-        <span class="text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-xl">
-        ${escapeHTML(p.category || "AI")}
-        </span>
-
-        <h3 class="text-xl font-black mt-4">
-        ${escapeHTML(p.title || "")}
-        </h3>
-
-        <p class="text-sm text-slate-500 mt-3">
-        ${escapeHTML(p.description || "")}
-        </p>
-
-        <div class="flex justify-between items-center mt-6">
-
-            <strong>
-            ${Number(p.price || 0).toLocaleString()}
-            تومان
-            </strong>
-
-            <button
-            onclick='buyProduct(${JSON.stringify(p)})'
-            class="btn purple"
-            >
-            خرید
-            </button>
-
-        </div>
-
-    </div>
-
-    `).join("");
-
-}
-
-
-/* =========================================================
-   خرید
-========================================================= */
-
-function buyProduct(product){
-
-    if(!currentUser){
-
-        toast(
-            "ابتدا وارد حساب شوید",
-            "error"
-        );
-
-        showPage("login");
-
-        return;
-    }
-
-
-    selectedProduct =
-    product;
-
-
-    document
-    .getElementById("paymentProduct")
-    .innerHTML = `
-
-    <div class="flex justify-between gap-3">
-
-        <span>
-        محصول
-        </span>
-
-        <strong>
-        ${escapeHTML(product.title)}
-        </strong>
-
-    </div>
-
-    <div class="flex justify-between mt-3">
-
-        <span>
-        مبلغ
-        </span>
-
-        <strong class="text-indigo-600">
-        ${Number(product.price).toLocaleString()}
-        تومان
-        </strong>
-
-    </div>
-
-    `;
-
-
-    showPage("payment");
-
-}
-
-
-/* =========================================================
-   کپی شماره کارت
-========================================================= */
-
-async function copyCard(){
-
-    try{
-
-        await navigator.clipboard.writeText(
-            CARD_NUMBER
-        );
-
-        toast(
-            "شماره کارت کپی شد"
-        );
-
-    }catch(e){
-
-        toast(
-            "کپی انجام نشد",
-            "error"
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   ارسال رسید
-========================================================= */
-
-async function submitOrder(event){
-
-    event.preventDefault();
-
-
-    if(!currentUser){
-
-        toast(
-            "وارد حساب شوید",
-            "error"
-        );
-
-        return;
-    }
-
-
-    const file =
-    document
-    .getElementById("receipt")
-    .files[0];
-
-
-    if(!file){
-
-        toast(
-            "رسید را انتخاب کنید",
-            "error"
-        );
-
-        return;
-    }
-
-
-    const reader =
-    new FileReader();
-
-
-    reader.onload = async function(){
-
-        const receiptData =
-        reader.result;
-
-
-        const {error} =
-        await db
-        .from("orders")
-        .insert({
-
-            user_id:currentUser.id,
-
-            username:currentUser.username,
-
-            user_name:currentUser.name,
-
-            phone:currentUser.phone,
-
-            product_id:selectedProduct.id,
-
-            product_title:selectedProduct.title,
-
-            price:selectedProduct.price,
-
-            receipt_data:receiptData,
-
-            status:"در انتظار بررسی",
-
-            created_at:new Date().toISOString()
-
-        });
-
-
-        if(error){
-
-            console.error(error);
-
-            toast(
-                "ارسال رسید انجام نشد",
-                "error"
-            );
-
-            return;
-        }
-
-
-        toast(
-            "رسید برای مدیر ارسال شد"
-        );
-
-
-        selectedProduct = null;
-
-        showPage("userPanel");
-
-    };
-
-
-    reader.readAsDataURL(file);
-
-}
-
-
-/* =========================================================
-   پنل کاربر
-========================================================= */
-
-async function loadUserPanel(){
-
-    if(!currentUser){
-
-        showPage("login");
-
-        return;
-    }
-
-
-    document
-    .getElementById("userInfo")
-    .innerHTML = `
-
-    <p class="font-black">
-    ${escapeHTML(currentUser.name || "")}
-    </p>
-
-    <p class="text-sm text-slate-500 mt-2">
-    📱 ${escapeHTML(currentUser.phone || "")}
-    </p>
-
-    <p class="text-sm text-slate-500">
-    👤 ${escapeHTML(currentUser.username || "")}
-    </p>
-
-    `;
-
-
-    const {data,error} =
-    await db
-    .from("orders")
-    .select("*")
-    .eq("user_id",currentUser.id)
-    .order("created_at",{
-        ascending:false
-    });
-
-
-    const box =
-    document.getElementById("myOrders");
-
-
-    if(error || !data || !data.length){
-
-        box.innerHTML =
-        `<p class="text-slate-400 text-center py-8">
-        هنوز سفارشی ثبت نکرده‌اید.
-        </p>`;
-
-        return;
-    }
-
-
-    box.innerHTML =
-    data.map(order=>`
-
-    <div class="border rounded-2xl p-5 mb-4">
-
-        <div class="flex justify-between gap-4">
-
-            <strong>
-            ${escapeHTML(order.product_title)}
-            </strong>
-
-            <span>
-            ${Number(order.price).toLocaleString()}
-            تومان
-            </span>
-
-        </div>
-
-        <div class="mt-4">
-
-        ${
-            order.status === "تأیید شده"
-
-            ?
-
-            `<span class="text-emerald-600 font-bold">
-            ✅ تأیید شده
-            </span>`
-
-            :
-
-            order.status === "رد شده"
-
-            ?
-
-            `<span class="text-rose-600 font-bold">
-            ❌ رد شده
-            </span>`
-
-            :
-
-            `<span class="text-amber-600 font-bold">
-            ⏳ در انتظار بررسی
-            </span>`
-        }
-
-        </div>
-
-    </div>
-
-    `).join("");
-
-}
-
-
-/* =========================================================
-   پنل مدیریت
-========================================================= */
-
-async function loadAdmin(){
-
-    /*
-    این بخش باید فقط بعد از احراز هویت واقعی مدیر قابل دسترسی باشد.
-    */
-
-    await loadAdminOTPs();
-
-    await loadAdminUsers();
-
-    await loadAdminOrders();
-
-}
-
-
-/* =========================================================
-   کدهای ثبت نام برای مدیر
-========================================================= */
-
-async function loadAdminOTPs(){
-
-    const box =
-    document.getElementById("adminOtps");
-
-
-    const {data,error} =
-    await db
-    .from("users")
-    .select("*")
-    .order("created_at",{
-        ascending:false
-    });
-
-
-    if(error){
-
-        box.innerHTML =
-        `<p class="text-rose-500">
-        خطا در دریافت کاربران
-        </p>`;
-
-        return;
-    }
-
-
-    document
-    .getElementById("otpCount")
-    .innerText =
-    `${data.filter(u=>!u.otp_verified).length} درخواست`;
-
-
-    if(!data.length){
-
-        box.innerHTML =
-        `<p class="text-slate-400">
-        هنوز ثبت‌نامی وجود ندارد.
-        </p>`;
-
-        return;
-    }
-
-
-    box.innerHTML =
-    data.map(u=>`
-
-    <div class="border rounded-2xl p-5 mb-4 bg-slate-50">
-
-        <div class="grid md:grid-cols-2 gap-3 text-sm">
-
-            <div>
-            👤 نام:
-            <strong>
-            ${escapeHTML(u.name || "")}
-            </strong>
-            </div>
-
-            <div>
-            📱 شماره:
-            <strong>
-            ${escapeHTML(u.phone || "")}
-            </strong>
-            </div>
-
-            <div>
-            🔑 نام کاربری:
-            <strong>
-            ${escapeHTML(u.username || "")}
-            </strong>
-            </div>
-
-            <div>
-            وضعیت:
-            ${
-                u.otp_verified
-
-                ?
-
-                `<span class="text-emerald-600 font-bold">
-                ✅ تأیید شد
-                </span>`
-
-                :
-
-                `<span class="text-amber-600 font-bold">
-                ⏳ منتظر کد
-                </span>`
-            }
-            </div>
-
-        </div>
-
-
-        <div class="mt-5 bg-white border rounded-xl p-4">
-
-            <p class="text-xs text-slate-500 mb-2">
-            کد را برای کاربر ارسال کنید:
-            </p>
-
-            <div class="flex gap-2">
-
-                <div
-                class="flex-1 bg-slate-900 text-white text-center py-3 rounded-xl text-2xl font-black tracking-widest"
-                >
-                ${escapeHTML(u.otp_code || "")}
-                </div>
-
-                <button
-                onclick="copyOTP('${u.otp_code}')"
-                class="btn primary"
-                >
-                📋 کپی
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    `).join("");
-
-}
-
-
-/* =========================================================
-   کپی OTP
-========================================================= */
-
-async function copyOTP(code){
-
-    try{
-
-        await navigator.clipboard.writeText(code);
-
-        toast(
-            "کد کپی شد"
-        );
-
-    }catch(e){
-
-        toast(
-            "کپی نشد",
-            "error"
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   کاربران
-========================================================= */
-
-async function loadAdminUsers(){
-
-    const box =
-    document.getElementById("adminUsers");
-
-
-    const {data,error} =
-    await db
-    .from("users")
-    .select("*")
-    .order("created_at",{
-        ascending:false
-    });
-
-
-    if(error){
-
-        box.innerHTML =
-        `<p class="text-rose-500">
-        خطا در دریافت کاربران
-        </p>`;
-
-        return;
-    }
-
-
-    if(!data.length){
-
-        box.innerHTML =
-        `<p class="text-slate-400">
-        کاربری وجود ندارد.
-        </p>`;
-
-        return;
-    }
-
-
-    box.innerHTML =
-    `
-
-    <div class="overflow-x-auto">
-
-    <table class="w-full text-sm">
-
-    <thead>
-
-    <tr class="border-b">
-
-    <th class="p-3 text-right">
-    نام
-    </th>
-
-    <th class="p-3 text-right">
-    شماره
-    </th>
-
-    <th class="p-3 text-right">
-    نام کاربری
-    </th>
-
-    <th class="p-3 text-right">
-    وضعیت
-    </th>
-
-    </tr>
-
-    </thead>
-
-    <tbody>
-
-    ${
-        data.map(u=>`
-
-        <tr class="border-b">
-
-        <td class="p-3">
-        ${escapeHTML(u.name || "")}
-        </td>
-
-        <td class="p-3">
-        ${escapeHTML(u.phone || "")}
-        </td>
-
-        <td class="p-3">
-        ${escapeHTML(u.username || "")}
-        </td>
-
-        <td class="p-3">
-
-        ${
-            u.otp_verified
-
-            ?
-
-            `<span class="text-emerald-600 font-bold">
-            تأیید شده
-            </span>`
-
-            :
-
-            `<span class="text-amber-600 font-bold">
-            در انتظار
-            </span>`
-        }
-
-        </td>
-
-        </tr>
-
-        `).join("")
-    }
-
-    </tbody>
-
-    </table>
-
-    </div>
-
-    `;
-
-}
-
-
-/* =========================================================
-   سفارش‌های مدیر
-========================================================= */
-
-async function loadAdminOrders(){
-
-    const box =
-    document.getElementById("adminOrders");
-
-
-    const {data,error} =
-    await db
-    .from("orders")
-    .select("*")
-    .order("created_at",{
-        ascending:false
-    });
-
-
-    if(error){
-
-        box.innerHTML =
-        `<p class="text-rose-500">
-        خطا در دریافت سفارش‌ها
-        </p>`;
-
-        return;
-    }
-
-
-    if(!data.length){
-
-        box.innerHTML =
-        `<p class="text-slate-400">
-        هنوز سفارشی ثبت نشده است.
-        </p>`;
-
-        return;
-    }
-
-
-    box.innerHTML =
-    data.map(order=>`
-
-    <div class="border rounded-2xl p-5 mb-5">
-
-        <div class="grid md:grid-cols-2 gap-3">
-
-            <div>
-            👤 ${escapeHTML(order.user_name || "")}
-            </div>
-
-            <div>
-            📱 ${escapeHTML(order.phone || "")}
-            </div>
-
-            <div>
-            📦 ${escapeHTML(order.product_title || "")}
-            </div>
-
-            <div>
-            💰 ${Number(order.price || 0).toLocaleString()}
-            تومان
-            </div>
-
-        </div>
-
-
-        ${
-            order.receipt_data
-
-            ?
-
-            `<img
-            src="${order.receipt_data}"
-            class="max-w-full md:max-w-md max-h-96 object-contain rounded-xl border mt-5 mx-auto"
-            >`
-
-            :
-
-            ""
-        }
-
-
-        <div class="mt-5">
-
-        ${
-            order.status === "در انتظار بررسی"
-
-            ?
-
-            `
-
-            <div class="grid grid-cols-2 gap-3">
-
-            <button
-            onclick="changeOrderStatus('${order.id}','تأیید شده')"
-            class="btn green"
-            >
-            ✅ تأیید
-            </button>
-
-            <button
-            onclick="changeOrderStatus('${order.id}','رد شده')"
-            class="btn red"
-            >
-            ❌ رد
-            </button>
-
-            </div>
-
-            `
-
-            :
-
-            `<strong>
-            وضعیت:
-            ${escapeHTML(order.status)}
-            </strong>`
-        }
-
-        </div>
-
-    </div>
-
-    `).join("");
-
-}
-
-
-/* =========================================================
-   تغییر وضعیت سفارش
-========================================================= */
-
-async function changeOrderStatus(id,status){
-
-    const {error} =
-    await db
-    .from("orders")
-    .update({
-        status:status
-    })
-    .eq("id",id);
-
-
-    if(error){
-
-        toast(
-            "تغییر وضعیت انجام نشد",
-            "error"
-        );
-
-        return;
-    }
-
-
-    toast(
-        "وضعیت سفارش تغییر کرد"
-    );
-
-
-    loadAdminOrders();
-
-}
-
-
-/* =========================================================
-   افزودن محصول درسی
-========================================================= */
-
-async function addSchoolProduct(event){
-
-    event.preventDefault();
-
-
-    const title =
-    document.getElementById("schoolTitle").value;
-
-    const grade =
-    document.getElementById("schoolGrade").value;
-
-    const subject =
-    document.getElementById("schoolSubject").value;
-
-    const price =
-    Number(
-        document.getElementById("schoolPrice").value
-    );
-
-    const desc =
-    document.getElementById("schoolDesc").value;
-
-    const file =
-    document.getElementById("schoolFile").files[0];
-
-
-    let fileData = "";
-
-
-    if(file){
-
-        fileData =
-        await fileToDataURL(file);
-
-    }
-
-
-    const {error} =
-    await db
-    .from("products")
-    .insert({
-
-        title:title,
-
-        type:"school",
-
-        grade:grade,
-
-        subject:subject,
-
-        price:price,
-
-        description:desc,
-
-        file_data:fileData,
-
-        file_name:file?.name || "",
-
-        created_at:new Date().toISOString()
-
-    });
-
-
-    if(error){
-
-        console.error(error);
-
-        toast(
-            "افزودن محصول انجام نشد",
-            "error"
-        );
-
-        return;
-    }
-
-
-    event.target.reset();
-
-    toast(
-        "محصول درسی برای همه کاربران اضافه شد"
-    );
-
-}
-
-
-/* =========================================================
-   افزودن AI
-========================================================= */
-
-async function addAIProduct(event){
-
-    event.preventDefault();
-
-
-    const title =
-    document.getElementById("aiTitle").value;
-
-    const category =
-    document.getElementById("aiCategory").value;
-
-    const price =
-    Number(
-        document.getElementById("aiPrice").value
-    );
-
-    const desc =
-    document.getElementById("aiDesc").value;
-
-    const file =
-    document.getElementById("aiFile").files[0];
-
-
-    let fileData = "";
-
-
-    if(file){
-
-        fileData =
-        await fileToDataURL(file);
-
-    }
-
-
-    const {error} =
-    await db
-    .from("products")
-    .insert({
-
-        title:title,
-
-        type:"ai",
-
-        category:category,
-
-        price:price,
-
-        description:desc,
-
-        file_data:fileData,
-
-        file_name:file?.name || "",
-
-        created_at:new Date().toISOString()
-
-    });
-
-
-    if(error){
-
-        toast(
-            "افزودن محصول انجام نشد",
-            "error"
-        );
-
-        return;
-    }
-
-
-    event.target.reset();
-
-    toast(
-        "محصول AI برای همه کاربران اضافه شد"
-    );
-
-}
-
-
-/* =========================================================
-   تبدیل فایل
-========================================================= */
-
-function fileToDataURL(file){
-
-    return new Promise(
-        (resolve,reject)=>{
-
-            const reader =
-            new FileReader();
-
-            reader.onload =
-            ()=>resolve(reader.result);
-
-            reader.onerror =
-            reject;
-
-            reader.readAsDataURL(file);
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   جلوگیری از HTML injection
-========================================================= */
-
-function escapeHTML(value){
-
-    return String(value ?? "")
-    .replace(/&/g,"&amp;")
-    .replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;")
-    .replace(/"/g,"&quot;")
-    .replace(/'/g,"&#039;");
-
-}
-
-
-/* =========================================================
-   شروع
-========================================================= */
-
-updateHeader();
-
-showPage("home");
-
-
-/*
-برای اینکه پنل مدیر را ببینی:
-
-بعد از اینکه احراز هویت واقعی مدیر را تنظیم کردی،
-می‌توانی currentUser.isAdmin را true کنی.
-
-*/
+render();
 
 </script>
 
